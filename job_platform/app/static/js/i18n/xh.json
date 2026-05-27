@@ -1,0 +1,14 @@
+{
+  "_meta": { "locale": "xh", "translated": false },
+  "nav.find_jobs": "Find Jobs",
+  "nav.about": "About",
+  "nav.contact": "Contact",
+  "nav.login": "Login",
+  "nav.signup": "Sign Up",
+  "nav.my_applications": "My Applications",
+  "hero.title": "Find Your Dream Job",
+  "hero.lead": "Connect with top employers and discover exciting career opportunities in your field.",
+  "hero.get_started": "Get Started",
+  "hero.browse": "Browse Jobs",
+  "apply_now": "Apply Now"
+}

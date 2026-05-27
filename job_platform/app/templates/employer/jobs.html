@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col">
+            <h1>My Job Postings</h1>
+        </div>
+        <div class="col-auto">
+            <a href="{{ url_for('employer.create_job') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Post New Job
+            </a>
+        </div>
+    </div>
+    
+    {% if jobs %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Location</th>
+                        <th>Applications</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                        <tr>
+                            <td><strong>{{ job.title }}</strong></td>
+                            <td>{{ job.location }}</td>
+                            <td>
+                                <a href="{{ url_for('employer.job_applications', job_id=job.id) }}" class="badge bg-info">
+                                    {{ job.get_applications_count() }} applications
+                                </a>
+                            </td>
+                            <td>
+                                {% if job.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Closed</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ job.created_at.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('employer.edit_job', job_id=job.id) }}" class="btn btn-outline-primary">Edit</a>
+                                    <a href="{{ url_for('employer.toggle_job_status', job_id=job.id) }}" class="btn btn-outline-warning">
+                                        {% if job.is_active %}Close{% else %}Reopen{% endif %}
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            You haven't posted any jobs yet. <a href="{{ url_for('employer.create_job') }}">Post your first job</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

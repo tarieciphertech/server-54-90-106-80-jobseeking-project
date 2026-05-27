@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Applications for: <strong>{{ job.title }}</strong></h1>
+    
+    {% if applications.items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Applicant</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Applied On</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications.items %}
+                        <tr>
+                            <td><strong>{{ application.applicant.get_full_name() }}</strong></td>
+                            <td>{{ application.applicant.email }}</td>
+                            <td>
+                                {% if application.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% elif application.status == 'reviewed' %}
+                                    <span class="badge bg-info">Reviewed</span>
+                                {% elif application.status == 'shortlisted' %}
+                                    <span class="badge bg-success">Shortlisted</span>
+                                {% elif application.status == 'rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                {% elif application.status == 'hired' %}
+                                    <span class="badge bg-success">Hired</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ application.applied_at.strftime('%b %d, %Y') }}</td>
+                            <td>
+                                <a href="{{ url_for('employer.application_detail', application_id=application.id) }}" class="btn btn-sm btn-primary">
+                                    Review
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        {% if applications.pages > 1 %}
+            <nav>
+                <ul class="pagination justify-content-center">
+                    {% if applications.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('employer.job_applications', job_id=job.id, page=applications.prev_num) }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    
+                    {% for page_num in applications.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num == applications.page %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('employer.job_applications', job_id=job.id, page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                            {% endif %}
+                        {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if applications.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('employer.job_applications', job_id=job.id, page=applications.next_num) }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            No applications yet for this job posting.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

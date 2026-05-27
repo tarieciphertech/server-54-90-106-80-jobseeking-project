@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Payment successful</h2>
+  <p>Your payment was received. Your job posting will be activated shortly.</p>
+  <a href="{{ url_for('employer.jobs') }}">Back to jobs</a>
+{% endblock %}

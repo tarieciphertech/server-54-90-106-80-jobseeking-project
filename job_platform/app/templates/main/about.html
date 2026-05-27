@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <h1 class="mb-4">About Job Platform</h1>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">Our Mission</h3>
+                    <p class="card-text">
+                        Job Platform connects talented job seekers with amazing employers. We're dedicated to making the job search process simple, 
+                        transparent, and accessible to everyone.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">For Job Seekers</h3>
+                    <p class="card-text">
+                        Finding your next opportunity is easier than ever. Browse thousands of job listings, apply with one click, 
+                        and track your applications in real-time.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title">For Employers</h3>
+                    <p class="card-text">
+                        Post jobs, manage applications, and find the perfect candidates for your team. Our platform makes hiring simple and efficient.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h3 class="card-title">Contact Us</h3>
+                    <p class="card-text">
+                        Questions? Head over to our <a href="{{ url_for('main.contact') }}">contact page</a> to get in touch.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

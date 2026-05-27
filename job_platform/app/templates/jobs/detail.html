@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="job-header mb-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex align-items-center">
+                        <div class="company-logo me-3">
+                            <i class="fas fa-building fa-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="mb-1">{{ job.title }}</h2>
+                            <div class="small-muted">{{ job.employer.company_name }}</div>
+                        </div>
+                    </div>
+                    <div class="d-none d-md-block">
+                        {% if not applied %}
+                            <a href="{{ url_for('jobs.apply', job_id=job.id) }}" class="btn btn-primary btn-lg" data-i18n="apply_now">Apply Now</a>
+                        {% else %}
+                            <button class="btn btn-success btn-lg" disabled>Applied</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong><i class="fas fa-map-marker-alt me-2"></i>Location:</strong> {{ job.location }}</p>
+                            <p><strong><i class="fas fa-briefcase me-2"></i>Type:</strong> {{ job.job_type }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong><i class="fas fa-chart-line me-2"></i>Level:</strong> {{ job.experience_level or 'Not specified' }}</p>
+                            {% if job.salary_min and job.salary_max %}
+                                <p><strong><i class="fas fa-dollar-sign me-2"></i>Salary:</strong> ${{ job.salary_min }} - ${{ job.salary_max }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h4>Job Description</h4>
+                    <p>{{ job.description }}</p>
+                    
+                    <h4 class="mt-4">Requirements</h4>
+                    <p>{{ job.requirements }}</p>
+                    
+                    {% if job.skills_required %}
+                        <h4 class="mt-4">Required Skills</h4>
+                        <div class="mb-3">
+                            {% for skill in job.get_skills_required_list() %}
+                                <span class="badge bg-info me-2 mb-2">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mt-4">
+                        <small class="text-muted">
+                            Posted on {{ job.created_at.strftime('%B %d, %Y') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-apply">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Facts</h5>
+                    <p><strong>Location:</strong> {{ job.location }}</p>
+                    <p><strong>Type:</strong> {{ job.job_type }}</p>
+                    <p><strong>Level:</strong> {{ job.experience_level or '—' }}</p>
+                    {% if job.salary_min and job.salary_max %}
+                        <p><strong>Salary:</strong> ${{ job.salary_min }} - ${{ job.salary_max }}</p>
+                    {% endif %}
+                    <hr>
+                    <h6 class="mb-2">About Company</h6>
+                    <p><strong>{{ job.employer.company_name }}</strong></p>
+                    {% if job.employer.company_website %}
+                        <p>
+                            <a href="{{ job.employer.company_website }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-globe me-1"></i>Visit Website
+                            </a>
+                        </p>
+                    {% endif %}
+                    <div class="d-block d-md-none mt-3">
+                        {% if not applied %}
+                            <a href="{{ url_for('jobs.apply', job_id=job.id) }}" class="btn btn-primary btn-lg w-100">Apply Now</a>
+                        {% else %}
+                            <button class="btn btn-success btn-lg w-100" disabled>Applied</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

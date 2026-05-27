@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Edit Job Posting</h2>
+                    
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Job Title *</label>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   value="{{ job.title }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="description" class="form-label">Job Description *</label>
+                            <textarea class="form-control" id="description" name="description" rows="5" required>{{ job.description }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="requirements" class="form-label">Requirements *</label>
+                            <textarea class="form-control" id="requirements" name="requirements" rows="4" required>{{ job.requirements }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="location" class="form-label">Location *</label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   value="{{ job.location }}" required>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="job_type" class="form-label">Job Type *</label>
+                                <select class="form-control" id="job_type" name="job_type" required>
+                                    <option value="">Select...</option>
+                                    <option value="Full-time" {% if job.job_type == 'Full-time' %}selected{% endif %}>Full-time</option>
+                                    <option value="Part-time" {% if job.job_type == 'Part-time' %}selected{% endif %}>Part-time</option>
+                                    <option value="Contract" {% if job.job_type == 'Contract' %}selected{% endif %}>Contract</option>
+                                    <option value="Temporary" {% if job.job_type == 'Temporary' %}selected{% endif %}>Temporary</option>
+                                    <option value="Remote" {% if job.job_type == 'Remote' %}selected{% endif %}>Remote</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="experience_level" class="form-label">Experience Level</label>
+                                <select class="form-control" id="experience_level" name="experience_level">
+                                    <option value="">Select...</option>
+                                    <option value="Entry" {% if job.experience_level == 'Entry' %}selected{% endif %}>Entry Level</option>
+                                    <option value="Mid" {% if job.experience_level == 'Mid' %}selected{% endif %}>Mid Level</option>
+                                    <option value="Senior" {% if job.experience_level == 'Senior' %}selected{% endif %}>Senior Level</option>
+                                    <option value="Lead" {% if job.experience_level == 'Lead' %}selected{% endif %}>Lead/Manager</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="salary_min" class="form-label">Salary Min</label>
+                                <input type="number" class="form-control" id="salary_min" name="salary_min" 
+                                       value="{{ job.salary_min or '' }}" step="0.01">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="salary_max" class="form-label">Salary Max</label>
+                                <input type="number" class="form-control" id="salary_max" name="salary_max" 
+                                       value="{{ job.salary_max or '' }}" step="0.01">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="skills_required" class="form-label">Required Skills (comma-separated)</label>
+                            <input type="text" class="form-control" id="skills_required" name="skills_required" 
+                                   value="{{ job.skills_required or '' }}" 
+                                   placeholder="Python, JavaScript, Project Management">
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+                            <a href="{{ url_for('employer.jobs') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3" data-i18n="hero.title">Find Your Dream Job</h1>
+                <p class="lead mb-4" data-i18n="hero.lead">Connect with top employers and discover exciting career opportunities in your field.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register_seeker') }}" class="btn btn-light btn-lg" data-i18n="hero.get_started">Get Started</a>
+                        <a href="{{ url_for('jobs.search') }}" class="btn btn-outline-light btn-lg" data-i18n="hero.browse">Browse Jobs</a>
+                    {% else %}
+                        <a href="{{ url_for('jobs.search') }}" class="btn btn-light btn-lg" data-i18n="hero.browse">Find Jobs</a>
+                        {% if current_user.is_employer_account() %}
+                            <a href="{{ url_for('employer.create_job') }}" class="btn btn-outline-light btn-lg">Post a Job</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="https://via.placeholder.com/500x400/0d6efd/ffffff?text=Career+Success" alt="Career Success" class="img-fluid rounded">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-search fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Search Jobs</h5>
+                    <p class="card-text">Browse thousands of job listings from top companies across various industries.</p>
+                    <a href="{{ url_for('jobs.search') }}" class="btn btn-primary">Explore Jobs</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-briefcase fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">For Employers</h5>
+                    <p class="card-text">Post job openings and connect with qualified candidates quickly and efficiently.</p>
+                    {% if current_user.is_authenticated and current_user.is_employer_account() %}
+                        <a href="{{ url_for('employer.create_job') }}" class="btn btn-success">Post Job</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.register_employer') }}" class="btn btn-success">Get Started</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-tie fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">For Job Seekers</h5>
+                    <p class="card-text">Create a profile, upload your resume, and apply to jobs that match your skills.</p>
+                    {% if current_user.is_authenticated and not current_user.is_employer_account() %}
+                        <a href="{{ url_for('seeker.profile') }}" class="btn btn-warning">My Profile</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.register_seeker') }}" class="btn btn-warning">Join Now</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">Featured Jobs</h2>
+            <div class="row">
+                <!-- Featured jobs would be dynamically loaded here -->
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">Technology</h6>
+                            <h5 class="card-title">Senior Software Engineer</h5>
+                            <p class="card-text">Join our innovative team and work on cutting-edge technology solutions.</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">$80,000 - $120,000</span>
+                                <a href="#" class="btn btn-primary btn-sm">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">Marketing</h6>
+                            <h5 class="card-title">Digital Marketing Manager</h5>
+                            <p class="card-text">Lead our marketing efforts and drive growth through innovative strategies.</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">$60,000 - $85,000</span>
+                                <a href="#" class="btn btn-primary btn-sm">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">Finance</h6>
+                            <h5 class="card-title">Financial Analyst</h5>
+                            <p class="card-text">Analyze financial data and provide insights to support business decisions.</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-primary">$55,000 - $75,000</span>
+                                <a href="#" class="btn btn-primary btn-sm">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

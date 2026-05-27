@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Upload Resume</h2>
+                    
+                    {% if seeker.resume_file %}
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-file me-2"></i>
+                            Current Resume: <strong>{{ seeker.resume_file.split('/')[-1] }}</strong>
+                        </div>
+                    {% endif %}
+                    
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <div class="mb-3">
+                            <label for="resume" class="form-label">Select Resume File *</label>
+                            <input type="file" class="form-control" id="resume" name="resume" 
+                                   accept=".pdf,.doc,.docx" required>
+                            <small class="form-text text-muted">
+                                Supported formats: PDF, DOC, DOCX<br>
+                                Maximum file size: 16 MB
+                            </small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Upload Resume</button>
+                            <a href="{{ url_for('seeker.profile') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

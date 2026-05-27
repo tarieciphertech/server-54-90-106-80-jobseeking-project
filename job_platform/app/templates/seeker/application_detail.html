@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-4">
+                        <div>
+                            <h3 class="card-title">{{ application.job.title }}</h3>
+                            <h5 class="text-muted">{{ application.job.employer.company_name }}</h5>
+                        </div>
+                        {% if application.status == 'pending' %}
+                            <span class="badge bg-warning">Pending</span>
+                        {% elif application.status == 'reviewed' %}
+                            <span class="badge bg-info">Reviewed</span>
+                        {% elif application.status == 'shortlisted' %}
+                            <span class="badge bg-success">Shortlisted</span>
+                        {% elif application.status == 'rejected' %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% elif application.status == 'hired' %}
+                            <span class="badge bg-success">Hired</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p><strong>Location:</strong> {{ application.job.location }}</p>
+                    <p><strong>Job Type:</strong> {{ application.job.job_type }}</p>
+                    <p><strong>Applied On:</strong> {{ application.applied_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    
+                    <hr>
+                    
+                    <div>
+                        <h5>Job Description</h5>
+                        <p>{{ application.job.description }}</p>
+                    </div>
+                    
+                    {% if application.cover_letter %}
+                        <hr>
+                        <div>
+                            <h5>Your Cover Letter</h5>
+                            <p>{{ application.cover_letter }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-soft">
+                    <h5 class="mb-0">Application Status History</h5>
+                </div>
+                <div class="card-body">
+                    {% set history = application.get_status_history() %}
+                    {% if history %}
+                        <div class="timeline">
+                            {% for entry in history %}
+                                <div class="mb-3">
+                                    <p>
+                                        <strong>{{ entry.new_status.title() }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ entry.changed_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                                    </p>
+                                    {% if entry.notes %}
+                                        <p class="text-muted">{{ entry.notes }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No status updates yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-soft">
+                    <h5 class="mb-0">About Company</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>{{ application.job.employer.company_name }}</strong></p>
+                    {% if application.job.employer.company_description %}
+                        <p class="small">{{ application.job.employer.company_description }}</p>
+                    {% endif %}
+                    {% if application.job.employer.company_website %}
+                        <a href="{{ application.job.employer.company_website }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                            <i class="fas fa-globe me-1"></i>Website
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h4 class="card-title">{{ seeker.user.get_full_name() }}</h4>
+                    <p class="text-muted">{{ seeker.current_position or 'Job Seeker' }}</p>
+                    {% if seeker.location %}
+                        <p><i class="fas fa-map-marker-alt me-2"></i>{{ seeker.location }}</p>
+                    {% endif %}
+                    <a href="{{ url_for('seeker.edit_profile') }}" class="btn btn-sm btn-primary">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-soft">
+                    <h5 class="mb-0">About</h5>
+                </div>
+                <div class="card-body">
+                    {% if seeker.summary %}
+                        <p>{{ seeker.summary }}</p>
+                    {% else %}
+                        <p class="text-muted">No summary added yet</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-soft">
+                    <h5 class="mb-0">Skills</h5>
+                </div>
+                <div class="card-body">
+                    {% if seeker.get_skills_list() %}
+                        {% for skill in seeker.get_skills_list() %}
+                            <span class="badge bg-primary me-2 mb-2">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted">No skills added yet</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-header bg-soft">
+                    <h5 class="mb-0">Experience Level</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ seeker.experience_level or 'Not specified' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">Edit Company Profile</h2>
+                    
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <div class="mb-3">
+                            <label for="company_name" class="form-label">Company Name *</label>
+                            <input type="text" class="form-control" id="company_name" name="company_name" 
+                                   value="{{ employer.company_name }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="company_description" class="form-label">Company Description</label>
+                            <textarea class="form-control" id="company_description" name="company_description" 
+                                      rows="4">{{ employer.company_description or '' }}</textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="company_website" class="form-label">Website</label>
+                            <input type="url" class="form-control" id="company_website" name="company_website" 
+                                   value="{{ employer.company_website or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="industry" class="form-label">Industry</label>
+                            <input type="text" class="form-control" id="industry" name="industry" 
+                                   value="{{ employer.industry or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="company_size" class="form-label">Company Size</label>
+                            <select class="form-control" id="company_size" name="company_size">
+                                <option value="">Select...</option>
+                                <option value="Small" {% if employer.company_size == 'Small' %}selected{% endif %}>Small (1-50)</option>
+                                <option value="Medium" {% if employer.company_size == 'Medium' %}selected{% endif %}>Medium (51-500)</option>
+                                <option value="Large" {% if employer.company_size == 'Large' %}selected{% endif %}>Large (501-5000)</option>
+                                <option value="Enterprise" {% if employer.company_size == 'Enterprise' %}selected{% endif %}>Enterprise (5000+)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="contact_email" class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" id="contact_email" name="contact_email" 
+                                   value="{{ employer.contact_email or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="contact_phone" class="form-label">Contact Phone</label>
+                            <input type="tel" class="form-control" id="contact_phone" name="contact_phone" 
+                                   value="{{ employer.contact_phone or '' }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" name="location" 
+                                   value="{{ employer.location or '' }}">
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                            <a href="{{ url_for('employer.profile') }}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

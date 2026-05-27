@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}External Jobs - Job Platform{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="h2">
+                <i class="fas fa-globe me-2"></i>Global Job Opportunities
+            </h1>
+            <p class="text-muted">
+                Discover jobs from around the web, automatically updated from trusted job boards.
+                Total: <strong>{{ jobs.total }}</strong> jobs available
+            </p>
+        </div>
+    </div>
+
+    <!-- Search & Filter Section -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('jobs.external_jobs') }}" class="row g-3">
+                <!-- Search Query -->
+                <div class="col-md-5">
+                    <input type="text" name="q" class="form-control" placeholder="Search jobs (title, company, description)..." 
+                           value="{{ query }}" data-i18n="[placeholder]jobs.search_placeholder">
+                </div>
+
+                <!-- Filter by Source -->
+                <div class="col-md-3">
+                    <select name="source" class="form-select" data-i18n="[placeholder]jobs.filter_source">
+                        <option value="">All Sources</option>
+                        {% for src in available_sources %}
+                            <option value="{{ src }}" {% if source == src %}selected{% endif %}>
+                                {{ src | replace('_', ' ') | title }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Sort By -->
+                <div class="col-md-2">
+                    <select name="sort" class="form-select" data-i18n="[placeholder]jobs.sort_by">
+                        <option value="recent" {% if sort_by == 'recent' %}selected{% endif %}>Newest First</option>
+                        <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    </select>
+                </div>
+
+                <!-- Search Button -->
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100" data-i18n="jobs.search">Search</button>
+                </div>
+
+                <!-- Nearby Button -->
+                <div class="col-md-2">
+                    <button type="button" id="nearby-btn" class="btn btn-outline-info w-100" title="Show jobs near me">
+                        <i class="fas fa-location-dot me-1"></i>Nearby
+                    </button>
+                </div>
+
+                <!-- Clear Filters -->
+                {% if query or source %}
+                    <div class="col-12">
+                        <a href="{{ url_for('jobs.external_jobs') }}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-times-circle me-1"></i>Clear Filters
+                        </a>
+                    </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- No Results Message -->
+    {% if not jobs.items %}
+        <div class="alert alert-info" role="alert">
+            <i class="fas fa-info-circle me-2"></i>
+            No jobs found matching your criteria. Try adjusting your search filters.
+        </div>
+    {% else %}
+
+    <!-- Jobs List -->
+    <div class="row">
+        {% for job in jobs.items %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <!-- Job Card -->
+                <div class="card h-100 shadow-sm job-card hover-shadow" data-location="{{ (job.location or '')|lower }}">
+                    <div class="card-body d-flex flex-column">
+                        <!-- Source Badge -->
+                        <div class="mb-2">
+                            <span class="badge bg-info">
+                                <i class="fas fa-rss me-1"></i>{{ job.source | replace('_', ' ') | title }}
+                            </span>
+                        </div>
+
+                        <!-- Title -->
+                        <h5 class="card-title mb-2">
+                            <a href="{{ job.url }}" target="_blank" rel="noopener noreferrer" class="text-dark text-decoration-none">
+                                {{ job.title }}
+                                <i class="fas fa-external-link-alt ms-1" style="font-size: 0.8em;"></i>
+                            </a>
+                        </h5>
+
+                        <!-- Company -->
+                        {% if job.company %}
+                            <p class="card-text mb-2">
+                                <strong>{{ job.company }}</strong>
+                            </p>
+                        {% endif %}
+
+                        <!-- Location -->
+                        {% if job.location %}
+                            <p class="card-text text-muted mb-2">
+                                <i class="fas fa-map-marker-alt me-1"></i>{{ job.location }}
+                            </p>
+                        {% endif %}
+
+                        <!-- Description Snippet -->
+                        <p class="card-text text-muted small mb-3 flex-grow-1">
+                            {% if job.description %}
+                                {% set desc = job.description|striptags %}
+                                {{ desc[:150] }}{% if desc|length > 150 %}...{% endif %}
+                            {% else %}
+                                <em>No description available</em>
+                            {% endif %}
+                        </p>
+
+                        <!-- Posted Date -->
+                        <div class="border-top pt-2 mt-auto">
+                            <small class="text-muted">
+                                <i class="fas fa-clock me-1"></i>
+                                Posted: 
+                                {% if job.posted_at %}
+                                    {{ job.posted_at.strftime('%b %d, %Y') }}
+                                {% else %}
+                                    Recently
+                                {% endif %}
+                            </small>
+                        </div>
+
+                        <!-- View Details Button -->
+                        <div class="mt-3">
+                            <a href="{{ job.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm w-100">
+                                <i class="fas fa-arrow-right me-1"></i>View on Source
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% endif %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/nearby_jobs.js') }}" defer></script>
+{% endblock %}
+
+    <!-- Pagination -->
+    {% if jobs.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <!-- Previous -->
+                {% if jobs.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.external_jobs', page=jobs.prev_num, q=query, source=source, sort=sort_by) }}">
+                            Previous
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+                {% endif %}
+
+                <!-- Page Numbers -->
+                {% for page_num in jobs.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == jobs.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('jobs.external_jobs', page=page_num, q=query, source=source, sort=sort_by) }}">
+                                    {{ page_num }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                <!-- Next -->
+                {% if jobs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('jobs.external_jobs', page=jobs.next_num, q=query, source=source, sort=sort_by) }}">
+                            Next
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+
+    <!-- Info Section -->
+    <div class="alert alert-primary mt-4" role="alert">
+        <h6 class="alert-heading">
+            <i class="fas fa-lightbulb me-2"></i>About These Jobs
+        </h6>
+        <p class="mb-0 small">
+            These job postings are automatically scraped from public job boards including We Work Remotely, Remote OK, 
+            and Authentic Jobs. Click "View on Source" to see the full job posting on the original job board.
+        </p>
+    </div>
+</div>
+
+<style>
+    .job-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .job-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.15) !important;
+    }
+    
+    .hover-shadow {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+</style>
+{% endblock %}

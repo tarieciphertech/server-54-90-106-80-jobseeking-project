@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-user-circle fa-5x text-primary mb-3"></i>
+                <h4>{{ seeker.user.get_full_name() }}</h4>
+                <p class="text-muted">{{ seeker.user.email }}</p>
+                
+                {% if seeker.current_position %}
+                <div class="mb-3">
+                    <h6>Current Position</h6>
+                    <p class="mb-0">{{ seeker.current_position }}</p>
+                    {% if seeker.current_company %}
+                    <small class="text-muted">{{ seeker.current_company }}</small>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if seeker.experience_level %}
+                <div class="mb-3">
+                    <span class="badge bg-primary">{{ seeker.experience_level }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('seeker.edit_profile') }}" class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i>Edit Profile
+                    </a>
+                    <a href="{{ url_for('seeker.upload_resume') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-file-upload me-2"></i>Upload Resume
+                    </a>
+                    <a href="{{ url_for('jobs.my_applications') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-file-alt me-2"></i>My Applications
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        {% if seeker.resume_file %}
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6>Resume</h6>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="text-muted">{{ seeker.resume_file.split('/')[-1] }}</span>
+                    <a href="{{ url_for('seeker.download_resume') }}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-download me-1"></i>Download
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Professional Summary</h5>
+            </div>
+            <div class="card-body">
+                {% if seeker.summary %}
+                <p>{{ seeker.summary }}</p>
+                {% else %}
+                <p class="text-muted">No summary provided. <a href="{{ url_for('seeker.edit_profile') }}">Add one</a>.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6>Skills</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if seeker.skills %}
+                        <div class="row">
+                            {% for skill in seeker.get_skills_list() %}
+                            <div class="col-6 mb-2">
+                                <span class="badge bg-secondary">{{ skill }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No skills added yet. <a href="{{ url_for('seeker.edit_profile') }}">Add skills</a>.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6>Location</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if seeker.location %}
+                        <p>{{ seeker.location }}</p>
+                        {% else %}
+                        <p class="text-muted">Location not specified. <a href="{{ url_for('seeker.edit_profile') }}">Add location</a>.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6>Preferred Job Types</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if seeker.preferred_job_types %}
+                        <div class="row">
+                            {% for job_type in seeker.get_preferred_job_types_list() %}
+                            <div class="col-6 mb-2">
+                                <span class="badge bg-info">{{ job_type }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No preferences set. <a href="{{ url_for('seeker.edit_profile') }}">Set preferences</a>.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6>Salary Expectation</h6>
+                    </div>
+                    <div class="card-body">
+                        {% if seeker.salary_expectation %}
+                        <p>{{ seeker.salary_expectation }}</p>
+                        {% else %}
+                        <p class="text-muted">Not specified. <a href="{{ url_for('seeker.edit_profile') }}">Add expectation</a>.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if seeker.education %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6>Education</h6>
+            </div>
+            <div class="card-body">
+                <p>{{ seeker.education }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if seeker.work_experience %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6>Work Experience</h6>
+            </div>
+            <div class="card-body">
+                <p>{{ seeker.work_experience }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if seeker.portfolio_url or seeker.linkedin_url or seeker.github_url %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6>Online Presence</h6>
+            </div>
+            <div class="card-body">
+                {% if seeker.portfolio_url %}
+                <p><i class="fas fa-globe me-2"></i><a href="{{ seeker.portfolio_url }}" target="_blank">{{ seeker.portfolio_url }}</a></p>
+                {% endif %}
+                {% if seeker.linkedin_url %}
+                <p><i class="fab fa-linkedin me-2"></i><a href="{{ seeker.linkedin_url }}" target="_blank">{{ seeker.linkedin_url }}</a></p>
+                {% endif %}
+                {% if seeker.github_url %}
+                <p><i class="fab fa-github me-2"></i><a href="{{ seeker.github_url }}" target="_blank">{{ seeker.github_url }}</a></p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

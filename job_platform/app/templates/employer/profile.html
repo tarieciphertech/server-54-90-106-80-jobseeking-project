@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h4 class="card-title">{{ employer.company_name }}</h4>
+                    {% if employer.location %}
+                        <p class="text-muted"><i class="fas fa-map-marker-alt me-2"></i>{{ employer.location }}</p>
+                    {% endif %}
+                    {% if employer.company_size %}
+                        <p class="text-muted">{{ employer.company_size }}</p>
+                    {% endif %}
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('employer.edit_profile') }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit me-2"></i>Edit Profile
+                        </a>
+                        <a href="{{ url_for('employer.create_job') }}" class="btn btn-sm btn-success">
+                            <i class="fas fa-plus me-2"></i>Post Job
+                        </a>
+                        <a href="{{ url_for('employer.jobs') }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-briefcase me-2"></i>My Jobs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-soft">
+                    <h5 class="mb-0">About Company</h5>
+                </div>
+                <div class="card-body">
+                    {% if employer.company_description %}
+                        <p>{{ employer.company_description }}</p>
+                    {% else %}
+                        <p class="text-muted">No description added yet</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-soft">
+                    <h5 class="mb-0">Company Information</h5>
+                </div>
+                <div class="card-body">
+                    {% if employer.industry %}
+                        <p><strong>Industry:</strong> {{ employer.industry }}</p>
+                    {% endif %}
+                    {% if employer.company_website %}
+                        <p>
+                            <strong>Website:</strong> 
+                            <a href="{{ employer.company_website }}" target="_blank">{{ employer.company_website }}</a>
+                        </p>
+                    {% endif %}
+                    {% if employer.contact_email %}
+                        <p><strong>Email:</strong> {{ employer.contact_email }}</p>
+                    {% endif %}
+                    {% if employer.contact_phone %}
+                        <p><strong>Phone:</strong> {{ employer.contact_phone }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if employer.is_verified %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    This company has been verified
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Pending verification
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
