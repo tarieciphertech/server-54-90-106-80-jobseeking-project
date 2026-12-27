@@ -16,7 +16,7 @@ PERMISSION = (
 
 
 def upgrade():
-    op.execute(sa.text("""
+    op.get_bind().execute(sa.text("""
         INSERT INTO sources
             (name, source_type, platform, market, search_terms, base_url, access_method,
              permission_notes, enabled, scan_interval_minutes, created_at)
