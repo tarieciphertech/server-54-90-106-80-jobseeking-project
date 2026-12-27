@@ -50,13 +50,21 @@ fi
 cd "$APP_DIR"
 [[ -f docker-compose.yml && -f backend/Dockerfile && -f backend/alembic.ini ]] || die "Repository deployment files are incomplete."
 
-log "Checking for port 8010 conflicts"
+log "Checking ownership of port 8010"
+PORT_OWNER=""
 if command -v ss >/dev/null 2>&1; then
   PORT_OWNER="$(ss -ltnp 'sport = :8010' 2>/dev/null | tail -n +2 || true)"
-  [[ -z "$PORT_OWNER" ]] || {
-    echo "$PORT_OWNER"
-    die "Port 8010 is already occupied. No existing process was stopped."
-  }
+fi
+if [[ -n "$PORT_OWNER" ]]; then
+  echo "$PORT_OWNER"
+  # Permit the listener only when Docker confirms it is this deployment's
+  # existing API service. Never stop or remove an unknown process/container.
+  mapfile -t PORT_CONTAINERS < <(docker ps --filter "publish=8010" --format '{{.ID}}')
+  [[ ${#PORT_CONTAINERS[@]} -eq 1 ]] || die "Port 8010 is occupied, but its owner is not one unambiguous running Docker container for this JobBoard deployment. Nothing was stopped."
+  EXISTING_PROJECT="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "${PORT_CONTAINERS[0]}")"
+  EXISTING_SERVICE="$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' "${PORT_CONTAINERS[0]}")"
+  [[ "$EXISTING_PROJECT" == "$COMPOSE_PROJECT" && "$EXISTING_SERVICE" == "api" ]] || die "Port 8010 belongs to Docker project '${EXISTING_PROJECT:-unknown}' service '${EXISTING_SERVICE:-unknown}', not this JobBoard API. Nothing was stopped."
+  log "Confirmed port 8010 belongs to the existing JobBoard API; continuing with an in-place upgrade"
 fi
 
 if [[ ! -f .env ]]; then
