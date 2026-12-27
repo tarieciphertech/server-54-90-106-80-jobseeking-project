@@ -26,6 +26,9 @@ Botswana-focused vacancy discovery and aggregation platform operated by Cypher T
 4. Run API with uvicorn app.main:app --app-dir backend --reload.
 5. Run the frontend from frontend/ with npm install && npm run dev.
 
+## Botswana source discovery
+See [docs/source-catalog.md](docs/source-catalog.md) for the initial official-employer and recruitment-platform source catalogue, access status and onboarding checklist. Candidate sources remain disabled until their access permissions are verified.
+
 ## Source policy
 Use official APIs, authorised feeds, public pages whose terms permit automated access, or direct employer submissions. Do not bypass authentication, CAPTCHAs, paywalls, rate limits or platform access controls. Unverified adverts must never be represented as verified.
 
