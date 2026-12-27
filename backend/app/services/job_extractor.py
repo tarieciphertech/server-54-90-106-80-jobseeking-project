@@ -12,7 +12,7 @@ LOCATIONS = {
 }
 CATEGORY_TERMS = {"Technology":("software","developer","IT ","cyber","network","data analyst","systems"),"Finance":("accountant","finance","bank","auditor","bookkeeper","bursar"),"Healthcare":("nurse","doctor","medical","clinic","pharmacist","health"),"Education":("teacher","lecturer","school","education","tutor"),"Engineering":("engineer","mining","electrician","mechanic","technician","construction"),"Hospitality":("hotel","chef","waiter","tourism","hospitality","lodge"),"Government":("government","public service","council","ministry","parastatal")}
 
-def extract_job(title: str, body: str, source_url: str, market: str = "Zimbabwe") -> dict | None:
+def extract_job(title: str, body: str, source_url: str, market: str = "Botswana") -> dict | None:
  title=normalise_text(title); body=normalise_text(re.sub(r"<[^>]+>"," ",body or "")); combined=f"{title} {body}".casefold()
  if not any(term in combined for term in MARKET_TERMS.get(market,set())): return None
  category="Other"
