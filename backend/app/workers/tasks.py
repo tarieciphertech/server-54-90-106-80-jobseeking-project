@@ -34,6 +34,7 @@ def scan_source(source_id: int):
         if not source or not source.enabled: return {"status": "skipped", "reason": "source disabled or missing"}
         if source.source_type == "rss": discovered = RSSConnector(source.base_url).fetch()
         elif source.source_type == "public_web": discovered = PublicWebConnector(source.base_url).fetch()
+        elif source.source_type == "search_api": discovered = BraveSearchConnector(settings.brave_search_api_key, source.market, source.search_terms).fetch()
         else: return {"status": "unsupported", "source_type": source.source_type}
         inserted = []
         for item in discovered:
