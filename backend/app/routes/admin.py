@@ -20,7 +20,7 @@ def create_source(payload: SourceCreate, user: User = Depends(require_admin), db
         raise HTTPException(status_code=400, detail="Social platforms must use the authorised social API connector.")
     if payload.source_type == "social_api" and payload.platform == "website":
         raise HTTPException(status_code=400, detail="Choose TikTok, Facebook or Instagram for a social connector.")
-    source = Source(**payload.model_dump(mode="json"), enabled=False)
+    if payload.source_type == "search_api" and (payload.base_url.host != "api.search.brave.com" or payload.base_url.path != "/res/v1/web/search"):\n        raise HTTPException(status_code=400, detail="Search API sources must use the official Brave Search Web endpoint.")\n    source = Source(**payload.model_dump(mode="json"), enabled=False)
     db.add(source); db.flush()
     db.add(AuditEvent(actor_id=str(user.id), action="source.created_disabled", object_type="source", object_id=str(source.id)))
     db.commit(); db.refresh(source)
@@ -35,7 +35,7 @@ def enable_source(source_id: int, user: User = Depends(require_admin), db: Sessi
         raise HTTPException(status_code=400, detail="Document source permission basis before enabling")
     if source.source_type == "social_api":
         raise HTTPException(status_code=400, detail="Social connector is registered but cannot be enabled until approved API access and server-side credentials are configured.")
-    if source.source_type not in {"rss", "public_web"}:
+    if source.source_type == "search_api" and not settings.brave_search_api_key:\n        raise HTTPException(status_code=400, detail="Configure BRAVE_SEARCH_API_KEY on the server before enabling search discovery.")\n    if source.source_type not in {"rss", "public_web", "search_api"}:
         raise HTTPException(status_code=400, detail="This connector is registered but not implemented in this release.")
     source.enabled = True
     db.add(AuditEvent(actor_id=str(user.id), action="source.enabled", object_type="source", object_id=str(source.id)))
