@@ -13,3 +13,7 @@ def test_fingerprint_is_stable():
     first = content_fingerprint("Role", "Employer", "Gaborone", "Some text")
     second = content_fingerprint(" Role ", "Employer", "Gaborone", "Some text")
     assert first == second
+
+
+def test_canonicalise_url_preserves_job_id_query():
+    assert canonicalise_url("https://jobs.example/apply?id=123&utm_source=fb") == "https://jobs.example/apply?id=123"
