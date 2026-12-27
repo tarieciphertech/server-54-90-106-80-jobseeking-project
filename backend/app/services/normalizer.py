@@ -8,7 +8,7 @@ def normalise_text(value: str | None) -> str:
     if not value:
         return ""
     value = unicodedata.normalize("NFKC", value)
-    return re.sub(r"\s+, " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def canonicalise_url(value: str) -> str:
