@@ -10,12 +10,14 @@ router = APIRouter(prefix="/admin", tags=["administration"])
 
 
 @router.get("/sources", response_model=list[SourceOut])
-def list_sources(_: User = Depends(require_admin), db: Session = Depends(get_db)):
+def list_sources(_: User = Depends(require_reviewer), db: Session = Depends(get_db)):
     return list(db.scalars(select(Source).order_by(Source.name)).all())
 
 
 @router.post("/sources", response_model=SourceOut, status_code=201)
 def create_source(payload: SourceCreate, user: User = Depends(require_admin), db: Session = Depends(get_db)):
+    if not str(payload.base_url).startswith("https://"):
+        raise HTTPException(status_code=400, detail="Only HTTPS sources can be registered.")
     source = Source(**payload.model_dump(mode="json"), enabled=False)
     db.add(source)
     db.flush()
