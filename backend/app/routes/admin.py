@@ -46,7 +46,19 @@ def enable_source(source_id: int, user: User = Depends(require_admin), db: Sessi
 @router.get("/jobs")
 def review_queue(_: User = Depends(require_reviewer), db: Session = Depends(get_db)):
     jobs = db.scalars(select(Job).where(Job.publication_status == "needs_review").order_by(Job.first_seen_at.desc()).limit(100)).all()
-    return [{"id": j.id, "title": j.title, "location": j.location, "risk_level": j.risk_level, "first_seen_at": j.first_seen_at} for j in jobs]
+    return [{
+        "id": j.id,
+        "title": j.title,
+        "description": j.description,
+        "category": j.category,
+        "location": j.location,
+        "employment_type": j.employment_type,
+        "application_url": j.application_url,
+        "deadline_at": j.deadline_at,
+        "risk_level": j.risk_level,
+        "extraction_confidence": j.extraction_confidence,
+        "first_seen_at": j.first_seen_at,
+    } for j in jobs]
 
 
 @router.post("/jobs/{job_id}/decision")
