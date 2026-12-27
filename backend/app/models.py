@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, JSON
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 def utcnow():
@@ -100,3 +100,14 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(30), default="reviewer", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class IntelPreference(Base):
+    __tablename__ = "intel_preferences"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_intel_preferences_user"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    markets: Mapped[list] = mapped_column(JSON, default=lambda: ["Zimbabwe", "Botswana"], nullable=False)
+    categories: Mapped[list] = mapped_column(JSON, default=lambda: ["Software development", "IT support", "Cybersecurity", "Networking", "Remote tech jobs", "Graduate trainee programmes", "Internships", "Any job opportunity"], nullable=False)
+    keywords: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
