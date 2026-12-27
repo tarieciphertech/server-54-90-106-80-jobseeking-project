@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 from app.db import get_db
-from app.models import Job
+from app.models import Job, JobSource, Source, SourceItem
 from app.schemas import JobOut
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -26,4 +26,19 @@ def search_jobs(
     if category:
         query = query.where(Job.category.ilike(f"%{category.strip()}%"))
     query = query.order_by(Job.first_seen_at.desc()).offset(offset).limit(limit)
-    return list(db.scalars(query).all())
+    jobs = list(db.scalars(query).all())
+    results = []
+    for job in jobs:
+        provenance = db.execute(
+            select(Source.name, SourceItem.canonical_url)
+            .join(SourceItem, SourceItem.source_id == Source.id)
+            .join(JobSource, JobSource.source_item_id == SourceItem.id)
+            .where(JobSource.job_id == job.id)
+            .order_by(SourceItem.observed_at.asc())
+            .limit(1)
+        ).first()
+        record = {column.name: getattr(job, column.name) for column in Job.__table__.columns}
+        record["source_name"] = provenance[0] if provenance else None
+        record["source_url"] = provenance[1] if provenance else job.application_url
+        results.append(record)
+    return results
