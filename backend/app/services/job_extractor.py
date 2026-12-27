@@ -6,7 +6,7 @@ BOTSWANA_TERMS = {
     "botswana", "gaborone", "francistown", "maun", "kasane", "palapye",
     "selebi-phikwe", "serowe", "lobatse", "molepolole", "kanye",
     "ramotswa", "tshabong", "ghanzi", "letlhakane", "jwaneng", "o rapa",
-    "bwp", "pula", "bw",
+    "bwp", "pula",
 }
 LOCATIONS = [
     "Gaborone", "Francistown", "Maun", "Kasane", "Palapye",
