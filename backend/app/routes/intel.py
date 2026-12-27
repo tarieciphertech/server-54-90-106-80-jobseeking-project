@@ -123,6 +123,8 @@ def opportunities(
     markets = pref.markets if pref else DEFAULT_MARKETS
     categories = pref.categories if pref else DEFAULT_CATEGORIES
     keywords = pref.keywords if pref else ""
+    actions = db.scalars(select(IntelAction).where(IntelAction.user_id == user.id)).all()
+    action_map = {action.job_id: action.action for action in actions}
     query = (
         select(Job, Source.name, Source.market, SourceItem.canonical_url)
         .outerjoin(JobSource, JobSource.job_id == Job.id)
