@@ -1,6 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+import redis
 from app.core.config import settings
+from app.db import engine
 from app.routes import admin, auth, jobs
 
 app = FastAPI(
@@ -31,15 +36,26 @@ def liveness():
 
 @app.get("/health/ready", tags=["health"])
 def readiness():
-    from sqlalchemy import text
-    from sqlalchemy.exc import SQLAlchemyError
-    from app.db import engine
+    checks = {"database": "unreachable", "redis": "unreachable"}
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
-        return {"status": "ready", "database": "reachable"}
+        checks["database"] = "reachable"
     except SQLAlchemyError:
-        return {"status": "degraded", "database": "unreachable"}
+        pass
+    client = redis.Redis.from_url(settings.redis_url, socket_connect_timeout=2, socket_timeout=2)
+    try:
+        client.ping()
+        checks["redis"] = "reachable"
+    except redis.RedisError:
+        pass
+    finally:
+        client.close()
+    ready = all(value == "reachable" for value in checks.values())
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"status": "ready" if ready else "degraded", **checks},
+    )
 
 
 @app.get(f"{settings.api_v1_prefix}/", tags=["system"])
