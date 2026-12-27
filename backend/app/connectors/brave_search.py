@@ -33,12 +33,14 @@ class BraveSearchConnector:
                     'site:tiktok.com "job vacancy" Zimbabwe OR Harare',
                     'site:tiktok.com "hiring" Zimbabwe OR Bulawayo',
                     'Zimbabwe jobs software developer IT support internship graduate trainee',
+                    'Zimbabwe job vacancies hiring opportunities careers all sectors',
                 ]
             else:
                 queries = [
                     'site:tiktok.com "job vacancy" Botswana OR Gaborone',
                     'site:tiktok.com "hiring" Botswana OR Francistown',
                     'Botswana jobs software developer IT support internship graduate trainee',
+                    'Botswana job vacancies hiring opportunities careers all sectors',
                 ]
         return queries[:6]
 
