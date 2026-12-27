@@ -5,7 +5,7 @@ sqlalchemy==2.0.41
 psycopg[binary]==3.2.9
 alembic==1.16.1
 celery[redis]==5.5.3
-redis==6.2.0
+redis==5.2.1
 httpx==0.28.1
 beautifulsoup4==4.13.4
 feedparser==6.0.11
