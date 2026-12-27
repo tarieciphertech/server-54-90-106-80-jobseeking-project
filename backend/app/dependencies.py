@@ -20,7 +20,13 @@ def current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_
     return user
 
 
-def require_admin(user: User = Depends(current_user)) -> User:
+def require_reviewer(user: User = Depends(current_user)) -> User:
     if user.role not in {"admin", "reviewer"}:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
+    return user
+
+
+def require_admin(user: User = Depends(current_user)) -> User:
+    if user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator role required")
     return user
