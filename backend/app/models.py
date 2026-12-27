@@ -2,20 +2,20 @@ from datetime import datetime, timezone
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
-
 def utcnow():
     return datetime.now(timezone.utc)
 
-
 class Base(DeclarativeBase):
     pass
-
 
 class Source(Base):
     __tablename__ = "sources"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     source_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    platform: Mapped[str] = mapped_column(String(40), default="website", nullable=False)
+    market: Mapped[str] = mapped_column(String(40), default="Zimbabwe", nullable=False)
+    search_terms: Mapped[str] = mapped_column(Text, default="", nullable=False)
     base_url: Mapped[str] = mapped_column(String(1000), nullable=False)
     access_method: Mapped[str] = mapped_column(String(80), nullable=False)
     permission_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
@@ -24,7 +24,6 @@ class Source(Base):
     last_success_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     items: Mapped[list["SourceItem"]] = relationship(back_populates="source")
-
 
 class SourceItem(Base):
     __tablename__ = "source_items"
@@ -41,14 +40,12 @@ class SourceItem(Base):
     processing_status: Mapped[str] = mapped_column(String(40), default="discovered", nullable=False)
     source: Mapped["Source"] = relationship(back_populates="items")
 
-
 class Employer(Base):
     __tablename__ = "employers"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(250), nullable=False, index=True)
     website: Mapped[str | None] = mapped_column(String(1000))
     verification_status: Mapped[str] = mapped_column(String(40), default="unverified", nullable=False)
-
 
 class Job(Base):
     __tablename__ = "jobs"
@@ -57,7 +54,7 @@ class Job(Base):
     title: Mapped[str] = mapped_column(String(500), nullable=False, index=True)
     description: Mapped[str] = mapped_column(Text, default="", nullable=False)
     category: Mapped[str] = mapped_column(String(100), default="Other", nullable=False, index=True)
-    location: Mapped[str] = mapped_column(String(180), default="Botswana", nullable=False, index=True)
+    location: Mapped[str] = mapped_column(String(180), default="Zimbabwe", nullable=False, index=True)
     employment_type: Mapped[str] = mapped_column(String(80), default="Not specified", nullable=False)
     salary_text: Mapped[str | None] = mapped_column(String(180))
     application_url: Mapped[str | None] = mapped_column(String(1500))
@@ -69,14 +66,12 @@ class Job(Base):
     risk_level: Mapped[str] = mapped_column(String(30), default="unknown", nullable=False)
     extraction_confidence: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-
 class JobSource(Base):
     __tablename__ = "job_sources"
     __table_args__ = (UniqueConstraint("job_id", "source_item_id", name="uq_job_source_item"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), nullable=False)
     source_item_id: Mapped[int] = mapped_column(ForeignKey("source_items.id"), nullable=False)
-
 
 class Review(Base):
     __tablename__ = "reviews"
@@ -87,7 +82,6 @@ class Review(Base):
     reason: Mapped[str] = mapped_column(Text, default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
-
 class AuditEvent(Base):
     __tablename__ = "audit_events"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -96,7 +90,6 @@ class AuditEvent(Base):
     object_type: Mapped[str] = mapped_column(String(80), nullable=False)
     object_id: Mapped[str] = mapped_column(String(120), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
-
 
 class User(Base):
     __tablename__ = "users"
