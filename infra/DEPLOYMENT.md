@@ -11,9 +11,12 @@
 Use a dedicated deployment directory such as /opt/jobboard. Do not share volumes or databases with other applications.
 
 ## DNS and TLS
-- Point the apex domain jobboard.co.zw to GitHub Pages using the DNS records GitHub Pages displays for the repository's custom domain. Enable HTTPS in GitHub Pages after DNS verification.
-- Create an A record for api.jobboard.co.zw pointing to the Oracle VPS public IP.
-- Do not change nameservers or existing records unrelated to JobBoard.
+- In the repository Settings → Pages, set the custom domain to jobboard.co.zw. This repository publishes with a custom GitHub Actions workflow; GitHub documents that a CNAME file is ignored for this publishing method, so the Settings value is essential.
+- At the DNS provider, point the apex (@) to GitHub Pages with four A records: 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153. Optionally add the four GitHub Pages IPv6 AAAA records from the official GitHub documentation.
+- Optionally add www as a CNAME to tarieciphertech.github.io if you want GitHub's apex/www redirect behaviour.
+- Create an A record for api pointing to the Oracle VPS public IP. Confirm the correct public IP from the VPS before creating this record; do not infer it from the repository name or overwrite unrelated records.
+- Do not change nameservers or existing MX/TXT records unrelated to JobBoard.
+- Wait for DNS propagation, verify the records, then enable Enforce HTTPS in repository Settings → Pages when GitHub makes it available.
 - Provision the API certificate after the API hostname resolves to the VPS. Start with an HTTP-only Nginx virtual host, obtain the certificate with Certbot (for example, certbot --nginx -d api.jobboard.co.zw), then install the supplied TLS-enabled config and reload Nginx.
 
 ## Backend deployment
