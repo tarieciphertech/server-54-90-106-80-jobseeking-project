@@ -1,6 +1,6 @@
-# Cypher Jobs Intelligence
+# JobBoard.co.zw
 
-Botswana-focused vacancy discovery and aggregation platform by Cypher Technologies.
+Botswana-focused vacancy discovery and aggregation platform operated by Cypher Technologies.
 
 ## Product
 - Discover publicly available Botswana vacancies from permitted sources.
@@ -12,6 +12,12 @@ Botswana-focused vacancy discovery and aggregation platform by Cypher Technologi
 - backend/: FastAPI API and collection services.
 - frontend/: React + Vite public portal and admin UI.
 - docs/: architecture and source governance.
+- infra/: isolated Oracle VPS deployment and Nginx configuration.
+
+## Production domains
+- Public portal: https://jobboard.co.zw
+- API: https://api.jobboard.co.zw
+- Admin console: https://jobboard.co.zw/#/admin
 
 ## Local development
 1. Copy .env.example to .env and set strong secrets.
@@ -23,15 +29,11 @@ Botswana-focused vacancy discovery and aggregation platform by Cypher Technologi
 ## Source policy
 Use official APIs, authorised feeds, public pages whose terms permit automated access, or direct employer submissions. Do not bypass authentication, CAPTCHAs, paywalls, rate limits or platform access controls. Unverified adverts must never be represented as verified.
 
-## Current milestone
-Foundation scaffold: architecture, API health endpoint, container configuration and frontend shell. Database migrations, authentication, connectors, AI extraction and moderation follow.
-
-
-## Admin console
-After the API is deployed and the first admin account is created, open the frontend at `/#/admin`. The admin UI stores its short-lived bearer token in session storage only.
-
 ## Current functional collection path
-The first enabled connector is RSS/Atom over HTTPS. Its permission basis must be recorded before an administrator enables it. The scheduled worker fetches approved feeds, keeps source provenance, filters for Botswana-related opportunities, performs deterministic first-pass extraction, deduplicates and sends new vacancies to the human review queue. Nothing is published automatically.
+The first implemented connector is RSS/Atom over HTTPS. Its permission basis must be recorded before an administrator enables it. The scheduled worker fetches approved feeds, keeps source provenance, filters for Botswana-related opportunities, performs deterministic first-pass extraction, deduplicates and sends new vacancies to the human review queue. Nothing is published automatically.
 
 ## API deployment
-Set `VITE_API_BASE_URL` at frontend build time to the public API origin. Configure `CORS_ORIGINS` on the API to the exact frontend origin. Run Alembic migrations, create the initial admin with `python -m scripts.create_admin`, then run the API, Celery worker and Celery Beat services.
+Set VITE_API_BASE_URL=https://api.jobboard.co.zw at frontend build time. Configure CORS_ORIGINS=https://jobboard.co.zw on the API. Run Alembic migrations, create the initial admin with python -m scripts.create_admin, then run the API, Celery worker and Celery Beat services.
+
+## Deployment status
+The application foundation is implemented on the feature branch and has passed its current CI checks. Production deployment, DNS records, TLS certificates, and real vacancy-source activation remain separate operational steps. No changes are made to existing VPS services by this repository setup.
