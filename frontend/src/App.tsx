@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, MapPin, Search, ShieldCheck, Sparkles } from 'lucide-react';
 
-const API = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const API = (import.meta.env.VITE_API_BASE_URL || 'https://api.jobboard.co.zw').replace(/\/$/, '');
 const areas=['Anywhere in Botswana','Gaborone','Francistown','Maun','Palapye','Other locations'];
 const sectors=['All sectors','Technology','Finance','Healthcare','Education','Engineering','Hospitality','Government'];
 type Job={id:number;title:string;description:string;category:string;location:string;employment_type:string;salary_text:string|null;application_url:string|null;deadline_at:string|null;first_seen_at:string;publication_status:string;risk_level:string;extraction_confidence:number;source_name:string|null;source_url:string|null};
