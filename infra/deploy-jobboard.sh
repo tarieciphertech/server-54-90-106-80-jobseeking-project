@@ -163,11 +163,16 @@ systemctl reload nginx
 
 if [[ ! -s "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem" ]]; then
   log "Obtaining HTTPS certificate for ${DOMAIN}"
-  command -v certbot >/dev/null || die "Certbot is missing. Install certbot and python3-certbot-nginx, then rerun."
-  certbot --nginx --non-interactive --agree-tos --register-unsafely-without-email -d "$DOMAIN" --redirect
+  if ! command -v certbot >/dev/null; then
+    command -v apt-get >/dev/null || die "Certbot is missing and this OS has no apt-get. Install certbot with the Nginx plugin, then rerun."
+    apt-get update
+    DEBIAN_FRONTEND=noninteractive apt-get install -y certbot python3-certbot-nginx
+  fi
+  CERT_EMAIL="$(sed -n 's/^BOOTSTRAP_ADMIN_EMAIL=//p' .env | tail -n 1)"
+  [[ "$CERT_EMAIL" == *@*.* ]] || die "A valid BOOTSTRAP_ADMIN_EMAIL is required in .env to register the TLS certificate."
+  certbot --nginx --non-interactive --agree-tos --email "$CERT_EMAIL" -d "$DOMAIN" --redirect
 else
   log "Existing TLS certificate found; keeping it"
-  certbot renew --dry-run >/dev/null
 fi
 
 log "Final HTTPS health check"
