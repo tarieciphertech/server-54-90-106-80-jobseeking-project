@@ -23,7 +23,7 @@ def submit_social_vacancy(
     db: Session = Depends(get_db),
 ):
     # Rate-limit anonymous submissions without storing the submitter's raw IP address.
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = request.headers.get("x-real-ip") or (request.client.host if request.client else "unknown")
     ip_key = hashlib.sha256(client_ip.encode()).hexdigest()
     client = redis.Redis.from_url(settings.redis_url, socket_connect_timeout=2, socket_timeout=2)
     try:
