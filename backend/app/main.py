@@ -1,27 +1,27 @@
-from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import create_engine, text
-from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import settings
+from app.routes import admin, auth, jobs
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+app = FastAPI(
+    title=settings.app_name,
+    version="0.2.0",
+    description="Botswana vacancy discovery and aggregation API.",
+    docs_url="/docs" if settings.environment != "production" else None,
+    redoc_url=None,
+)
 
-
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    yield
-    engine.dispose()
-
-
-app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PATCH"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+app.include_router(auth.router, prefix=settings.api_v1_prefix)
+app.include_router(admin.router, prefix=settings.api_v1_prefix)
+app.include_router(jobs.router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health/live", tags=["health"])
@@ -31,6 +31,9 @@ def liveness():
 
 @app.get("/health/ready", tags=["health"])
 def readiness():
+    from sqlalchemy import text
+    from sqlalchemy.exc import SQLAlchemyError
+    from app.db import engine
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
@@ -39,6 +42,11 @@ def readiness():
         return {"status": "degraded", "database": "unreachable"}
 
 
-@app.get(f"{settings.api_v1_prefix}/")
+@app.get(f"{settings.api_v1_prefix}/", tags=["system"])
 def api_root():
-    return {"name": settings.app_name, "version": "0.1.0", "country": "Botswana", "status": "foundation"}
+    return {
+        "name": settings.app_name,
+        "version": "0.2.0",
+        "country": "Botswana",
+        "status": "foundation",
+    }
