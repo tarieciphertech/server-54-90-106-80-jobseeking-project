@@ -88,6 +88,7 @@ def process_source_item(source_item_id: int):
         duplicate = db.scalar(select(Job).where(
             Job.title == extracted["title"],
             Job.location == extracted["location"],
+            Job.description == extracted["description"],
             Job.publication_status.in_(["needs_review", "approved", "published"]),
         ))
         if duplicate:
