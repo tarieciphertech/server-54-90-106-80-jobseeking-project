@@ -78,6 +78,6 @@ class BraveSearchConnector:
                         external_id=url,
                         url=url,
                         title=title[:500],
-                        text=snippet[:5000],
+                        text=(snippet + "\nSearch query: " + query)[:5000],
                     )
         return list(discovered.values())
