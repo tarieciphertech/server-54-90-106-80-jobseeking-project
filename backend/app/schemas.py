@@ -13,7 +13,7 @@ class TokenResponse(BaseModel):
 
 class SourceCreate(BaseModel):
     name: str = Field(min_length=2, max_length=160)
-    source_type: str = Field(pattern="^(rss|careers_page|employer_submission|official_api|public_web|social_api)$")
+    source_type: str = Field(pattern="^(rss|careers_page|employer_submission|official_api|public_web|social_api|search_api)$")
     platform: str = Field(default="website", pattern="^(website|tiktok|facebook|instagram)$")
     market: str = Field(default="Zimbabwe", pattern="^(Zimbabwe|Botswana)$")
     search_terms: str = Field(default="", max_length=2000)
