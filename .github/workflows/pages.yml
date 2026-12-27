@@ -1,4 +1,4 @@
-name: Deploy Cypher Jobs frontend
+name: Deploy JobBoard.co.zw frontend
 
 on:
   push:
