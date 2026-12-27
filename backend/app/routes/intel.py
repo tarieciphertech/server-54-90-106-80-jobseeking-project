@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.dependencies import require_reviewer
-from app.models import IntelPreference, Job, JobSource, Source, SourceItem, User
+from app.models import IntelAction, IntelPreference, Job, JobSource, Source, SourceItem, User
 from app.schemas import IntelOpportunityOut, IntelPreferencesIn, IntelPreferencesOut
 
 router = APIRouter(prefix="/intel", tags=["private vacancy radar"])
@@ -153,6 +153,33 @@ def opportunities(
             "first_seen_at": job.first_seen_at, "publication_status": job.publication_status,
             "risk_level": job.risk_level, "extraction_confidence": job.extraction_confidence,
             "source_name": source_name, "source_url": source_url or job.application_url,
-            "relevance_score": score, "match_reasons": reasons,
+            "relevance_score": score, "match_reasons": reasons, "saved": action_map.get(job.id) == "saved",
         }
     return sorted(best.values(), key=lambda item: (item["relevance_score"], item["first_seen_at"]), reverse=True)[:limit]
+
+
+@router.put("/jobs/{job_id}/action")
+def set_opportunity_action(
+    job_id: int,
+    payload: dict,
+    user: User = Depends(require_reviewer),
+    db: Session = Depends(get_db),
+):
+    action = payload.get("action")
+    if action not in {"saved", "dismissed", "clear"}:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=400, detail="Action must be saved, dismissed or clear.")
+    job = db.get(Job, job_id)
+    if not job:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Opportunity not found.")
+    record = db.scalar(select(IntelAction).where(IntelAction.user_id == user.id, IntelAction.job_id == job_id))
+    if action == "clear":
+        if record:
+            db.delete(record)
+    elif record:
+        record.action = action
+    else:
+        db.add(IntelAction(user_id=user.id, job_id=job_id, action=action))
+    db.commit()
+    return {"job_id": job_id, "action": action}
