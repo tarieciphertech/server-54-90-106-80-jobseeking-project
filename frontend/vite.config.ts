@@ -1,3 +1,5 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-export default defineConfig({plugins:[react()],base:process.env.GITHUB_PAGES==='true'?'/cypher-jobs-intelligence/':'/'});
+
+// The production frontend uses its own custom domain, so assets resolve from /.
+export default defineConfig({ plugins: [react()], base: '/' });
