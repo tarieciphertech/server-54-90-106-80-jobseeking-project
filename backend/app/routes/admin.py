@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.db import get_db
-from app.dependencies import require_admin
+from app.dependencies import require_admin, require_reviewer
 from app.models import AuditEvent, Job, Source, User
 from app.schemas import SourceCreate, SourceOut
 
@@ -42,13 +42,13 @@ def enable_source(source_id: int, user: User = Depends(require_admin), db: Sessi
 
 
 @router.get("/jobs")
-def review_queue(_: User = Depends(require_admin), db: Session = Depends(get_db)):
+def review_queue(_: User = Depends(require_reviewer), db: Session = Depends(get_db)):
     jobs = db.scalars(select(Job).where(Job.publication_status == "needs_review").order_by(Job.first_seen_at.desc()).limit(100)).all()
     return [{"id": j.id, "title": j.title, "location": j.location, "risk_level": j.risk_level, "first_seen_at": j.first_seen_at} for j in jobs]
 
 
 @router.post("/jobs/{job_id}/decision")
-def decide_job(job_id: int, decision: str, reason: str = "", user: User = Depends(require_admin), db: Session = Depends(get_db)):
+def decide_job(job_id: int, decision: str, reason: str = "", user: User = Depends(require_reviewer), db: Session = Depends(get_db)):
     if decision not in {"approved", "rejected"}:
         raise HTTPException(status_code=400, detail="Decision must be approved or rejected")
     job = db.get(Job, job_id)
