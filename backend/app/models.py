@@ -104,11 +104,12 @@ class User(Base):
 
 class SocialSubmission(Base):
     __tablename__ = "social_submissions"
+    __table_args__ = (UniqueConstraint("post_url", name="uq_social_submissions_post_url"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     platform: Mapped[str] = mapped_column(String(30), default="tiktok", nullable=False)
     market: Mapped[str] = mapped_column(String(40), nullable=False)
-    post_url: Mapped[str] = mapped_column(String(1500), nullable=False, unique=True)
+    post_url: Mapped[str] = mapped_column(String(1500), nullable=False)
     job_title: Mapped[str] = mapped_column(String(300), default="", nullable=False)
     employer_name: Mapped[str] = mapped_column(String(250), default="", nullable=False)
     submitter_email: Mapped[str | None] = mapped_column(String(320))
