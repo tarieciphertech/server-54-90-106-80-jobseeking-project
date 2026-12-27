@@ -21,7 +21,7 @@ Create an A record for jobs-api.cyphertech.co.zw to the VPS public IP. Configure
 6. Run migrations: docker compose run --rm api alembic -c alembic.ini upgrade head.
 7. Create the first administrator: docker compose run --rm api python -m scripts.create_admin.
 8. Start all services: docker compose up -d.
-9. Install the Nginx config from infra/nginx, obtain TLS with Certbot, then reload Nginx.
+9. Start with an HTTP-only Nginx virtual host for the API domain, then obtain the certificate with Certbot (for example, `certbot --nginx -d jobs-api.cyphertech.co.zw`). After the certificate exists, install the supplied TLS-enabled config from infra/nginx and reload Nginx.
 10. Verify /health/live and /health/ready before routing traffic.
 
 ## Frontend deployment
