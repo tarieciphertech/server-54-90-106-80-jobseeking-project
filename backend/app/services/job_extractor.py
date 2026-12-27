@@ -22,7 +22,7 @@ def extract_job(title: str, body: str, source_url: str, market: str = "Botswana"
  category="Other"
  for label,terms in CATEGORY_TERMS.items():
   if any(term.casefold() in combined for term in terms): category=label; break
- location=market
+ location="Remote" if remote_tech else market
  for place in LOCATIONS.get(market,[]):
   if place.casefold() in combined: location=place; break
  employment_type="Not specified"
