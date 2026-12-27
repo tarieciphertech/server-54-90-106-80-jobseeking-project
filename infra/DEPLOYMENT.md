@@ -1,31 +1,34 @@
-# Cypher Jobs production deployment
+# JobBoard.co.zw production deployment
 
 ## Topology
-- Frontend: GitHub Pages at https://jobs.cyphertech.co.zw
-- API: Oracle VPS behind Nginx at https://jobs-api.cyphertech.co.zw
+- Product: JobBoard.co.zw, operated by Cypher Technologies.
+- Frontend: GitHub Pages at https://jobboard.co.zw
+- API: Oracle VPS behind Nginx at https://api.jobboard.co.zw
 - Host port: 127.0.0.1:8010 (kept separate from existing services already using port 8000)
 - Compose services: API, Celery worker, Celery Beat, PostgreSQL 16 and Redis 7.
 
 ## VPS paths
-Use a dedicated deployment directory such as /opt/cypher-jobs. Do not share volumes or databases with other Cypher applications.
+Use a dedicated deployment directory such as /opt/jobboard. Do not share volumes or databases with other applications.
 
-## DNS
-Create an A record for jobs-api.cyphertech.co.zw to the VPS public IP. Configure jobs.cyphertech.co.zw as the GitHub Pages custom domain in repository settings and create its DNS record as GitHub Pages instructs.
+## DNS and TLS
+- Point the apex domain jobboard.co.zw to GitHub Pages using the DNS records GitHub Pages displays for the repository's custom domain. Enable HTTPS in GitHub Pages after DNS verification.
+- Create an A record for api.jobboard.co.zw pointing to the Oracle VPS public IP.
+- Do not change nameservers or existing records unrelated to JobBoard.
+- Provision the API certificate after the API hostname resolves to the VPS. Start with an HTTP-only Nginx virtual host, obtain the certificate with Certbot (for example, certbot --nginx -d api.jobboard.co.zw), then install the supplied TLS-enabled config and reload Nginx.
 
 ## Backend deployment
-1. Create /opt/cypher-jobs and clone the repository.
+1. Create /opt/jobboard and clone the repository.
 2. Copy .env.example to .env and set unique secrets. Use a random JWT_SECRET of at least 32 characters and a unique database password. Do not commit .env.
-3. Set CORS_ORIGINS=https://jobs.cyphertech.co.zw.
+3. Set CORS_ORIGINS=https://jobboard.co.zw.
 4. Build and start database/Redis: docker compose up -d db redis.
 5. Build the app: docker compose build.
 6. Run migrations: docker compose run --rm api alembic -c alembic.ini upgrade head.
 7. Create the first administrator: docker compose run --rm api python -m scripts.create_admin.
 8. Start all services: docker compose up -d.
-9. Start with an HTTP-only Nginx virtual host for the API domain, then obtain the certificate with Certbot (for example, `certbot --nginx -d jobs-api.cyphertech.co.zw`). After the certificate exists, install the supplied TLS-enabled config from infra/nginx and reload Nginx.
-10. Verify /health/live and /health/ready before routing traffic.
+9. Verify /health/live and /health/ready before routing traffic.
 
 ## Frontend deployment
-Enable GitHub Pages with GitHub Actions in repository settings. Set the repository Actions variable VITE_API_BASE_URL to https://jobs-api.cyphertech.co.zw. Merge the approved implementation to main to trigger the Pages deployment. The admin console is available at /#/admin.
+Enable GitHub Pages with GitHub Actions in repository settings. Set the repository Actions variable VITE_API_BASE_URL to https://api.jobboard.co.zw. Merge the approved implementation to main to trigger the Pages deployment. The admin console is available at https://jobboard.co.zw/#/admin.
 
 ## Operations
 - PostgreSQL and Redis must remain private; only the API is bound to loopback.
