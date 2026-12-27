@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, field_validator
 
 class LoginRequest(BaseModel):
     email: EmailStr
@@ -54,3 +54,42 @@ class JobOut(BaseModel):
     extraction_confidence: int
     source_name: str | None = None
     source_url: str | None = None
+
+
+class SocialSubmissionCreate(BaseModel):
+    market: str = Field(pattern="^(Zimbabwe|Botswana)$")
+    post_url: HttpUrl
+    job_title: str = Field(default="", max_length=300)
+    employer_name: str = Field(default="", max_length=250)
+    submitter_email: EmailStr | None = None
+    context_notes: str = Field(default="", max_length=2000)
+
+    @field_validator("post_url")
+    @classmethod
+    def require_tiktok_url(cls, value: HttpUrl) -> HttpUrl:
+        host = (value.host or "").lower()
+        if value.scheme != "https" or not (host == "tiktok.com" or host.endswith(".tiktok.com")):
+            raise ValueError("Please provide a valid HTTPS TikTok video link.")
+        return value
+
+
+class SocialSubmissionDecision(BaseModel):
+    decision: str = Field(pattern="^(approved|rejected)$")
+    review_notes: str = Field(default="", max_length=2000)
+
+
+class SocialSubmissionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    platform: str
+    market: str
+    post_url: str
+    job_title: str
+    employer_name: str
+    submitter_email: str | None
+    context_notes: str
+    status: str
+    review_notes: str
+    reviewed_by: str | None
+    reviewed_at: datetime | None
+    created_at: datetime
