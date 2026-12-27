@@ -14,7 +14,11 @@ CATEGORY_TERMS = {"Technology":("software","developer","programmer","IT ","cyber
 
 def extract_job(title: str, body: str, source_url: str, market: str = "Botswana") -> dict | None:
  title=normalise_text(title); body=normalise_text(re.sub(r"<[^>]+>"," ",body or "")); combined=f"{title} {body}".casefold()
- remote_terms = ("remote", "work from home", "work remotely", "anywhere in the world", "distributed team")\n remote_role = any(term in combined for term in remote_terms)\n tech_terms = ("software", "developer", "programmer", "python", "javascript", "cyber", "network", "IT support", "systems", "cloud", "devops", "data engineer")\n remote_tech = remote_role and any(term.casefold() in combined for term in tech_terms)\n if not any(term in combined for term in MARKET_TERMS.get(market,set())) and not remote_tech: return None
+ remote_terms = ("remote", "work from home", "work remotely", "anywhere in the world", "distributed team")
+ remote_role = any(term in combined for term in remote_terms)
+ tech_terms = ("software", "developer", "programmer", "python", "javascript", "cyber", "network", "IT support", "systems", "cloud", "devops", "data engineer")
+ remote_tech = remote_role and any(term.casefold() in combined for term in tech_terms)
+ if not any(term in combined for term in MARKET_TERMS.get(market,set())) and not remote_tech: return None
  category="Other"
  for label,terms in CATEGORY_TERMS.items():
   if any(term.casefold() in combined for term in terms): category=label; break
