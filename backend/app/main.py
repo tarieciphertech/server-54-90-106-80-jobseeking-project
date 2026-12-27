@@ -6,7 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 import redis
 from app.core.config import settings
 from app.db import engine
-from app.routes import admin, auth, jobs
+from app.routes import admin, auth, jobs, social_submissions
 
 app = FastAPI(
     title=settings.app_name,
@@ -27,6 +27,7 @@ app.add_middleware(
 app.include_router(auth.router, prefix=settings.api_v1_prefix)
 app.include_router(admin.router, prefix=settings.api_v1_prefix)
 app.include_router(jobs.router, prefix=settings.api_v1_prefix)
+app.include_router(social_submissions.router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/health/live", tags=["health"])
