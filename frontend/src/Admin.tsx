@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { Activity, Check, CircleAlert, LogOut, Plus, RefreshCw, ShieldCheck, X } from 'lucide-react';
 
-const API = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const API = (import.meta.env.VITE_API_BASE_URL || 'https://api.jobboard.co.zw').replace(/\/$/, '');
 type Source = {id:number;name:string;source_type:string;base_url:string;enabled:boolean;scan_interval_minutes:number;last_success_at:string|null};
 type ReviewJob = {id:number;title:string;description:string;category:string;location:string;employment_type:string;application_url:string|null;deadline_at:string|null;risk_level:string;extraction_confidence:number;first_seen_at:string};
 
