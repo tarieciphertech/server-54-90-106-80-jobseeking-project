@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, field_validator
 
 class LoginRequest(BaseModel):
     email: EmailStr
@@ -13,7 +13,7 @@ class TokenResponse(BaseModel):
 
 class SourceCreate(BaseModel):
     name: str = Field(min_length=2, max_length=160)
-    source_type: str = Field(pattern="^(rss|careers_page|employer_submission|official_api|public_web|social_api)$")
+    source_type: str = Field(pattern="^(rss|careers_page|employer_submission|official_api|public_web|social_api|search_api)$")
     platform: str = Field(default="website", pattern="^(website|tiktok|facebook|instagram)$")
     market: str = Field(default="Zimbabwe", pattern="^(Zimbabwe|Botswana)$")
     search_terms: str = Field(default="", max_length=2000)
@@ -54,3 +54,52 @@ class JobOut(BaseModel):
     extraction_confidence: int
     source_name: str | None = None
     source_url: str | None = None
+
+
+class IntelPreferencesIn(BaseModel):
+    markets: list[str] = Field(min_length=1, max_length=2)
+    categories: list[str] = Field(min_length=1, max_length=20)
+    keywords: str = Field(default="", max_length=2000)
+
+    @field_validator("markets")
+    @classmethod
+    def validate_markets(cls, values):
+        allowed = {"Zimbabwe", "Botswana"}
+        if any(value not in allowed for value in values) or len(set(values)) != len(values):
+            raise ValueError("Markets must be Zimbabwe and/or Botswana.")
+        return values
+
+    @field_validator("categories")
+    @classmethod
+    def validate_categories(cls, values):
+        allowed = {"Software development", "IT support", "Cybersecurity", "Networking", "Remote tech jobs", "Graduate trainee programmes", "Internships", "Any job opportunity"}
+        if any(value not in allowed for value in values) or len(set(values)) != len(values):
+            raise ValueError("One or more vacancy categories are not supported.")
+        return values
+
+
+class IntelPreferencesOut(BaseModel):
+    markets: list[str]
+    categories: list[str]
+    keywords: str
+
+
+class IntelOpportunityOut(BaseModel):
+    id: int
+    title: str
+    description: str
+    category: str
+    location: str
+    employment_type: str
+    salary_text: str | None
+    application_url: str | None
+    deadline_at: datetime | None
+    first_seen_at: datetime
+    publication_status: str
+    risk_level: str
+    extraction_confidence: int
+    source_name: str | None
+    source_url: str | None
+    relevance_score: int
+    match_reasons: list[str]
+    saved: bool = False

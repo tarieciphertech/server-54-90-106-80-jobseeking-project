@@ -1,11 +1,13 @@
 from datetime import datetime, timezone
 from sqlalchemy import select
 from app.db import SessionLocal
+from app.core.config import settings
 from app.models import Job, JobSource, Source, SourceItem
 from app.services.normalizer import canonicalise_url, content_fingerprint
 from app.services.job_extractor import extract_job
 from app.connectors.rss import RSSConnector
 from app.connectors.public_web import PublicWebConnector
+from app.connectors.brave_search import BraveSearchConnector
 from app.workers.celery_app import celery_app
 
 @celery_app.task(name="app.workers.tasks.dispatch_enabled_source_scans")
@@ -32,6 +34,7 @@ def scan_source(source_id: int):
         if not source or not source.enabled: return {"status": "skipped", "reason": "source disabled or missing"}
         if source.source_type == "rss": discovered = RSSConnector(source.base_url).fetch()
         elif source.source_type == "public_web": discovered = PublicWebConnector(source.base_url).fetch()
+        elif source.source_type == "search_api": discovered = BraveSearchConnector(settings.brave_search_api_key, source.market, source.search_terms).fetch()
         else: return {"status": "unsupported", "source_type": source.source_type}
         inserted = []
         for item in discovered:

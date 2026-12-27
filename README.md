@@ -18,6 +18,7 @@ Botswana-focused vacancy discovery and aggregation platform operated by Cypher T
 - Public portal: https://jobboard.co.zw
 - API: https://api.jobboard.co.zw
 - Admin console: https://jobboard.co.zw/#/admin
+- Private Vacancy Radar: https://jobboard.co.zw/#/intel
 
 ## Local development
 1. Copy .env.example to .env and set strong secrets.
@@ -40,3 +41,8 @@ Set VITE_API_BASE_URL=https://api.jobboard.co.zw at frontend build time. Configu
 
 ## Deployment status
 The application foundation is implemented on the feature branch and has passed its current CI checks. Production deployment, DNS records, TLS certificates, and real vacancy-source activation remain separate operational steps. No changes are made to existing VPS services by this repository setup.
+
+
+## Private Vacancy Radar
+
+See [docs/private-vacancy-radar.md](docs/private-vacancy-radar.md) for the private discovery profile, indexed search connector, server-side API key setup and rollout instructions. The radar is authenticated and does not expose a public vacancy-submission form.

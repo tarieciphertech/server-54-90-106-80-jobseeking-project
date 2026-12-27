@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     bootstrap_admin_email: str = ""
     bootstrap_admin_name: str = "JobBoard Administrator"
     bootstrap_admin_password: str = ""
+    brave_search_api_key: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
