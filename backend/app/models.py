@@ -100,3 +100,21 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(30), default="reviewer", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class SocialSubmission(Base):
+    __tablename__ = "social_submissions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    platform: Mapped[str] = mapped_column(String(30), default="tiktok", nullable=False)
+    market: Mapped[str] = mapped_column(String(40), nullable=False)
+    post_url: Mapped[str] = mapped_column(String(1500), nullable=False, unique=True)
+    job_title: Mapped[str] = mapped_column(String(300), default="", nullable=False)
+    employer_name: Mapped[str] = mapped_column(String(250), default="", nullable=False)
+    submitter_email: Mapped[str | None] = mapped_column(String(320))
+    context_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="pending", nullable=False, index=True)
+    review_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    reviewed_by: Mapped[str | None] = mapped_column(String(120))
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
