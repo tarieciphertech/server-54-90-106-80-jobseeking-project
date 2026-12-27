@@ -28,8 +28,8 @@ def upgrade():
     """), {
         "zw_name": "Indexed vacancy search — Zimbabwe",
         "bw_name": "Indexed vacancy search — Botswana",
-        "zw_terms": 'site:tiktok.com "job vacancy" Zimbabwe OR Harare\nsite:tiktok.com "hiring" Zimbabwe OR Bulawayo\nsite:tiktok.com "graduate trainee" Zimbabwe OR internship\nsite:tiktok.com "software developer" Zimbabwe OR "IT support"\nZimbabwe jobs graduate trainee internship software developer IT support',
-        "bw_terms": 'site:tiktok.com "job vacancy" Botswana OR Gaborone\nsite:tiktok.com "hiring" Botswana OR Francistown\nsite:tiktok.com "graduate trainee" Botswana OR internship\nsite:tiktok.com "software developer" Botswana OR "IT support"\nBotswana jobs graduate trainee internship software developer IT support',
+        "zw_terms": 'site:tiktok.com "job vacancy" Zimbabwe OR Harare\nsite:tiktok.com "hiring" Zimbabwe OR Bulawayo\nsite:tiktok.com "graduate trainee" Zimbabwe OR internship\nsite:tiktok.com "software developer" Zimbabwe OR "IT support"\nZimbabwe jobs graduate trainee internship software developer IT support\nZimbabwe job vacancies hiring opportunities careers all sectors',
+        "bw_terms": 'site:tiktok.com "job vacancy" Botswana OR Gaborone\nsite:tiktok.com "hiring" Botswana OR Francistown\nsite:tiktok.com "graduate trainee" Botswana OR internship\nsite:tiktok.com "software developer" Botswana OR "IT support"\nBotswana jobs graduate trainee internship software developer IT support\nBotswana job vacancies hiring opportunities careers all sectors',
         "endpoint": ENDPOINT,
         "permission": PERMISSION,
     })
