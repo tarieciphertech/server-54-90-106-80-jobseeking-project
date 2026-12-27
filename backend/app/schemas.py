@@ -102,3 +102,4 @@ class IntelOpportunityOut(BaseModel):
     source_url: str | None
     relevance_score: int
     match_reasons: list[str]
+    saved: bool = False
