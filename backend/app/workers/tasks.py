@@ -1,11 +1,13 @@
 from datetime import datetime, timezone
 from sqlalchemy import select
-from app.db import SessionLocal\nfrom app.core.config import settings
+from app.db import SessionLocal
+from app.core.config import settings
 from app.models import Job, JobSource, Source, SourceItem
 from app.services.normalizer import canonicalise_url, content_fingerprint
 from app.services.job_extractor import extract_job
 from app.connectors.rss import RSSConnector
-from app.connectors.public_web import PublicWebConnector\nfrom app.connectors.brave_search import BraveSearchConnector
+from app.connectors.public_web import PublicWebConnector
+from app.connectors.brave_search import BraveSearchConnector
 from app.workers.celery_app import celery_app
 
 @celery_app.task(name="app.workers.tasks.dispatch_enabled_source_scans")
