@@ -1,8 +1,9 @@
 from datetime import datetime, timezone
 from sqlalchemy import select
 from app.db import SessionLocal
-from app.models import Source, SourceItem
+from app.models import Job, JobSource, Source, SourceItem
 from app.services.normalizer import canonicalise_url, content_fingerprint
+from app.services.job_extractor import extract_job
 from app.connectors.rss import RSSConnector
 from app.workers.celery_app import celery_app
 
@@ -35,9 +36,8 @@ def scan_source(source_id: int):
             return {"status": "skipped", "reason": "source disabled or missing"}
         if source.source_type != "rss":
             return {"status": "unsupported", "source_type": source.source_type}
-        connector = RSSConnector(source.base_url)
-        discovered = connector.fetch()
-        inserted = 0
+        discovered = RSSConnector(source.base_url).fetch()
+        inserted_ids = []
         for item in discovered:
             existing = db.scalar(select(SourceItem).where(
                 SourceItem.source_id == source.id,
@@ -46,27 +46,64 @@ def scan_source(source_id: int):
             if existing:
                 existing.observed_at = datetime.now(timezone.utc)
                 continue
-            canonical_url = canonicalise_url(item.url)
-            fingerprint = content_fingerprint(item.title, "", "", item.text)
             db.add(SourceItem(
                 source_id=source.id,
                 external_id=item.external_id,
-                canonical_url=canonical_url,
+                canonical_url=canonicalise_url(item.url),
                 title_hint=item.title[:500],
                 raw_text=item.text,
-                content_hash=fingerprint,
+                content_hash=content_fingerprint(item.title, "", "", item.text),
                 published_at=item.published_at,
                 processing_status="discovered",
             ))
-            inserted += 1
+            db.flush()
+            inserted_ids.append(db.scalar(select(SourceItem.id).where(
+                SourceItem.source_id == source.id,
+                SourceItem.external_id == item.external_id,
+            )))
         source.last_success_at = datetime.now(timezone.utc)
         db.commit()
-        return {"status": "ok", "source_id": source.id, "found": len(discovered), "new_items": inserted}
+        for item_id in inserted_ids:
+            process_source_item.delay(item_id)
+        return {"status": "ok", "source_id": source.id, "found": len(discovered), "new_items": len(inserted_ids)}
     finally:
         db.close()
 
 
 @celery_app.task(name="app.workers.tasks.process_source_item")
 def process_source_item(source_item_id: int):
-    # Extraction and moderation pipeline is intentionally separate from ingestion.
-    return {"status": "queued_for_extraction", "source_item_id": source_item_id}
+    db = SessionLocal()
+    try:
+        item = db.get(SourceItem, source_item_id)
+        if not item:
+            return {"status": "missing", "source_item_id": source_item_id}
+        if item.processing_status in {"needs_review", "ignored"}:
+            return {"status": item.processing_status, "source_item_id": source_item_id}
+        extracted = extract_job(item.title_hint, item.raw_text, item.canonical_url)
+        if not extracted:
+            item.processing_status = "ignored"
+            db.commit()
+            return {"status": "ignored_non_botswana", "source_item_id": source_item_id}
+
+        duplicate = db.scalar(select(Job).where(
+            Job.title == extracted["title"],
+            Job.location == extracted["location"],
+            Job.publication_status.in_(["needs_review", "approved", "published"]),
+        ))
+        if duplicate:
+            job = duplicate
+        else:
+            job = Job(**extracted, publication_status="needs_review")
+            db.add(job)
+            db.flush()
+        link_exists = db.scalar(select(JobSource.id).where(
+            JobSource.job_id == job.id,
+            JobSource.source_item_id == item.id,
+        ))
+        if not link_exists:
+            db.add(JobSource(job_id=job.id, source_item_id=item.id))
+        item.processing_status = "needs_review"
+        db.commit()
+        return {"status": "needs_review", "source_item_id": source_item_id, "job_id": job.id}
+    finally:
+        db.close()
