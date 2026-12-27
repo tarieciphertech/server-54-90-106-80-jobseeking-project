@@ -10,6 +10,10 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: str = "http://localhost:5173"
     log_level: str = "INFO"
+    jwt_secret: str = ""
+    bootstrap_admin_email: str = ""
+    bootstrap_admin_name: str = "Cypher Administrator"
+    bootstrap_admin_password: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
