@@ -11,10 +11,17 @@ from app.workers.celery_app import celery_app
 def dispatch_enabled_source_scans():
     db = SessionLocal()
     try:
-        source_ids = db.scalars(select(Source.id).where(Source.enabled.is_(True))).all()
-        for source_id in source_ids:
-            scan_source.delay(source_id)
-        return {"status": "dispatched", "sources": len(source_ids)}
+        now = datetime.now(timezone.utc)
+        sources = db.scalars(select(Source).where(Source.enabled.is_(True))).all()
+        due_ids = []
+        for source in sources:
+            due = source.last_success_at is None or (
+                (now - source.last_success_at).total_seconds() >= source.scan_interval_minutes * 60
+            )
+            if due:
+                due_ids.append(source.id)
+                scan_source.delay(source.id)
+        return {"status": "dispatched", "sources_due": len(due_ids), "sources_enabled": len(sources)}
     finally:
         db.close()
 
