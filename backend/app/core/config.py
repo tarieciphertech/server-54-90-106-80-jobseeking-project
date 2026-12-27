@@ -3,16 +3,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_name: str = "Cypher Jobs Intelligence API"
+    app_name: str = "JobBoard API"
     environment: str = "development"
     api_v1_prefix: str = "/api/v1"
-    database_url: str = "postgresql+psycopg://cypher:change-me@localhost:5432/cypher_jobs"
+    database_url: str = "postgresql+psycopg://jobboard:change-me@localhost:5432/jobboard"
     redis_url: str = "redis://localhost:6379/0"
     cors_origins: str = "http://localhost:5173"
     log_level: str = "INFO"
     jwt_secret: str = ""
     bootstrap_admin_email: str = ""
-    bootstrap_admin_name: str = "Cypher Administrator"
+    bootstrap_admin_name: str = "JobBoard Administrator"
     bootstrap_admin_password: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
