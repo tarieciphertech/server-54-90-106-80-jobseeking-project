@@ -14,6 +14,7 @@ CATEGORY_TERMS = {"Technology":("software","developer","programmer","IT ","cyber
 
 def extract_job(title: str, body: str, source_url: str, market: str = "Botswana") -> dict | None:
  title=normalise_text(title); body=normalise_text(re.sub(r"<[^>]+>"," ",body or "")); combined=f"{title} {body}".casefold()
+ clean_body=re.sub(r"\\s*Search query:.*$", "", body, flags=re.I).strip()
  remote_terms = ("remote", "work from home", "work remotely", "anywhere in the world", "distributed team")
  remote_role = any(term in combined for term in remote_terms)
  tech_terms = ("software", "developer", "programmer", "python", "javascript", "cyber", "network", "IT support", "systems", "cloud", "devops", "data engineer")
@@ -36,4 +37,4 @@ def extract_job(title: str, body: str, source_url: str, market: str = "Botswana"
   for fmt in ("%d %B %Y","%d %b %Y","%d-%m-%Y","%d/%m/%Y"):
    try: deadline=datetime.strptime(date_match.group(1),fmt).replace(tzinfo=timezone.utc); break
    except ValueError: pass
- return {"title":title[:500],"description":body[:12000],"category":category,"location":location,"employment_type":employment_type,"application_url":source_url,"application_email":email_match.group(0) if email_match else None,"deadline_at":deadline,"risk_level":risk_level,"extraction_confidence":70 if location not in {market, "Remote"} else 55}
+ return {"title":title[:500],"description":clean_body[:12000],"category":category,"location":location,"employment_type":employment_type,"application_url":source_url,"application_email":email_match.group(0) if email_match else None,"deadline_at":deadline,"risk_level":risk_level,"extraction_confidence":70 if location not in {market, "Remote"} else 55}
