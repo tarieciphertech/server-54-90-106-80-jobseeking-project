@@ -32,7 +32,7 @@ def extract_job(title: str, body: str, source_url: str, market: str = "Botswana"
  risk_terms=("application fee","processing fee","pay to apply","registration fee","send money","whatsapp only")
  risk_level="elevated" if any(term in combined for term in risk_terms) else "unknown"
  email_match=re.search(r"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}",clean_body,re.I); deadline=None
- date_match=re.search(r"(?:deadline|closing date|applications close)\s*[:\-]?\s*(\d{1,2}[ /-][A-Za-z0-9]{3,9}[ /-]\d{2,4})",body,re.I)
+ date_match=re.search(r"(?:deadline|closing date|applications close)\s*[:\-]?\s*(\d{1,2}[ /-][A-Za-z0-9]{3,9}[ /-]\d{2,4})",clean_body,re.I)
  if date_match:
   for fmt in ("%d %B %Y","%d %b %Y","%d-%m-%Y","%d/%m/%Y"):
    try: deadline=datetime.strptime(date_match.group(1),fmt).replace(tzinfo=timezone.utc); break
