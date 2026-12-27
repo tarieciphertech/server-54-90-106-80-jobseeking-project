@@ -5,13 +5,17 @@ from app.services.normalizer import normalise_text
 BOTSWANA_TERMS = {
     "botswana", "gaborone", "francistown", "maun", "kasane", "palapye",
     "selebi-phikwe", "serowe", "lobatse", "molepolole", "kanye",
-    "ramotswa", "tshabong", "ghanzi", "letlhakane", "jwaneng", "o rapa",
+    "ramotswa", "tshabong", "ghanzi", "letlhakane", "jwaneng", "o rapa", "orapa",
+    "tlokweng", "mogoditshane", "mochudi", "bobonong", "tutume", "mahalapye",
+    "mmadinare", "shakawe", "hukuntsi", "gumare", "sowa town",
     "bwp", "pula",
 }
 LOCATIONS = [
     "Gaborone", "Francistown", "Maun", "Kasane", "Palapye",
     "Selebi-Phikwe", "Serowe", "Lobatse", "Molepolole", "Kanye",
     "Ramotswa", "Tshabong", "Ghanzi", "Letlhakane", "Jwaneng", "Orapa",
+    "Tlokweng", "Mogoditshane", "Mochudi", "Bobonong", "Tutume", "Mahalapye",
+    "Mmadinare", "Shakawe", "Hukuntsi", "Gumare", "Sowa Town",
 ]
 CATEGORY_TERMS = {
     "Technology": ("software", "developer", "IT ", "cyber", "network", "data analyst", "systems"),
