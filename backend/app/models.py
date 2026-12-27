@@ -111,3 +111,13 @@ class IntelPreference(Base):
     categories: Mapped[list] = mapped_column(JSON, default=lambda: ["Software development", "IT support", "Cybersecurity", "Networking", "Remote tech jobs", "Graduate trainee programmes", "Internships", "Any job opportunity"], nullable=False)
     keywords: Mapped[str] = mapped_column(Text, default="", nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class IntelAction(Base):
+    __tablename__ = "intel_actions"
+    __table_args__ = (UniqueConstraint("user_id", "job_id", name="uq_intel_action_user_job"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id"), nullable=False, index=True)
+    action: Mapped[str] = mapped_column(String(20), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
