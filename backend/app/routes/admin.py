@@ -32,6 +32,8 @@ def enable_source(source_id: int, user: User = Depends(require_admin), db: Sessi
         raise HTTPException(status_code=404, detail="Source not found")
     if len(source.permission_notes.strip()) < 10:
         raise HTTPException(status_code=400, detail="Document source permission basis before enabling")
+    if source.source_type != "rss":
+        raise HTTPException(status_code=400, detail="This connector is registered but not implemented yet. Only RSS/Atom sources can be enabled in this release.")
     source.enabled = True
     db.add(AuditEvent(actor_id=str(user.id), action="source.enabled", object_type="source", object_id=str(source.id)))
     db.commit()
