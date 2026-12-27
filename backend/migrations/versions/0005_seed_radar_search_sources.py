@@ -36,4 +36,17 @@ def upgrade():
 
 
 def downgrade():
-    op.execute(sa.text("DELETE FROM sources WHERE name IN ('Indexed vacancy search — Zimbabwe', 'Indexed vacancy search — Botswana')"))
+    bind = op.get_bind()
+    bind.execute(sa.text("""
+        DELETE FROM job_sources WHERE source_item_id IN (
+            SELECT id FROM source_items WHERE source_id IN (
+                SELECT id FROM sources WHERE name IN ('Indexed vacancy search — Zimbabwe', 'Indexed vacancy search — Botswana')
+            )
+        )
+    """))
+    bind.execute(sa.text("""
+        DELETE FROM source_items WHERE source_id IN (
+            SELECT id FROM sources WHERE name IN ('Indexed vacancy search — Zimbabwe', 'Indexed vacancy search — Botswana')
+        )
+    """))
+    bind.execute(sa.text("DELETE FROM sources WHERE name IN ('Indexed vacancy search — Zimbabwe', 'Indexed vacancy search — Botswana')"))
