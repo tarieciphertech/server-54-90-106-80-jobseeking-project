@@ -1,13 +1,65 @@
+from datetime import datetime, timezone
+from sqlalchemy import select
+from app.db import SessionLocal
+from app.models import Source, SourceItem
+from app.services.normalizer import canonicalise_url, content_fingerprint
+from app.connectors.rss import RSSConnector
 from app.workers.celery_app import celery_app
 
 
 @celery_app.task(name="app.workers.tasks.dispatch_enabled_source_scans")
 def dispatch_enabled_source_scans():
-    # Source-specific tasks will be queued after access approval and adapter registration.
-    return {"status": "idle", "reason": "No approved source adapters are enabled yet."}
+    db = SessionLocal()
+    try:
+        source_ids = db.scalars(select(Source.id).where(Source.enabled.is_(True))).all()
+        for source_id in source_ids:
+            scan_source.delay(source_id)
+        return {"status": "dispatched", "sources": len(source_ids)}
+    finally:
+        db.close()
+
+
+@celery_app.task(name="app.workers.tasks.scan_source", autoretry_for=(Exception,), retry_backoff=True, retry_kwargs={"max_retries": 3})
+def scan_source(source_id: int):
+    db = SessionLocal()
+    try:
+        source = db.get(Source, source_id)
+        if not source or not source.enabled:
+            return {"status": "skipped", "reason": "source disabled or missing"}
+        if source.source_type != "rss":
+            return {"status": "unsupported", "source_type": source.source_type}
+        connector = RSSConnector(source.base_url)
+        discovered = connector.fetch()
+        inserted = 0
+        for item in discovered:
+            existing = db.scalar(select(SourceItem).where(
+                SourceItem.source_id == source.id,
+                SourceItem.external_id == item.external_id,
+            ))
+            if existing:
+                existing.observed_at = datetime.now(timezone.utc)
+                continue
+            canonical_url = canonicalise_url(item.url)
+            fingerprint = content_fingerprint(item.title, "", "", item.text)
+            db.add(SourceItem(
+                source_id=source.id,
+                external_id=item.external_id,
+                canonical_url=canonical_url,
+                title_hint=item.title[:500],
+                raw_text=item.text,
+                content_hash=fingerprint,
+                published_at=item.published_at,
+                processing_status="discovered",
+            ))
+            inserted += 1
+        source.last_success_at = datetime.now(timezone.utc)
+        db.commit()
+        return {"status": "ok", "source_id": source.id, "found": len(discovered), "new_items": inserted}
+    finally:
+        db.close()
 
 
 @celery_app.task(name="app.workers.tasks.process_source_item")
 def process_source_item(source_item_id: int):
-    # Extraction and moderation pipeline is deliberately staged separately.
-    return {"status": "queued_for_pipeline", "source_item_id": source_item_id}
+    # Extraction and moderation pipeline is intentionally separate from ingestion.
+    return {"status": "queued_for_extraction", "source_item_id": source_item_id}
