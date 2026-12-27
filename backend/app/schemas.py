@@ -51,3 +51,5 @@ class JobOut(BaseModel):
     publication_status: str
     risk_level: str
     extraction_confidence: int
+    source_name: str | None = None
+    source_url: str | None = None
