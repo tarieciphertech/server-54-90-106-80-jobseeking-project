@@ -1,0 +1,76 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+from app.db import get_db
+from app.dependencies import require_admin, require_reviewer
+from app.models import AuditEvent, Job, Source, User
+from app.schemas import SourceCreate, SourceOut
+
+router = APIRouter(prefix="/admin", tags=["administration"])
+
+
+@router.get("/sources", response_model=list[SourceOut])
+def list_sources(_: User = Depends(require_reviewer), db: Session = Depends(get_db)):
+    return list(db.scalars(select(Source).order_by(Source.name)).all())
+
+
+@router.post("/sources", response_model=SourceOut, status_code=201)
+def create_source(payload: SourceCreate, user: User = Depends(require_admin), db: Session = Depends(get_db)):
+    if not str(payload.base_url).startswith("https://"):
+        raise HTTPException(status_code=400, detail="Only HTTPS sources can be registered.")
+    source = Source(**payload.model_dump(mode="json"), enabled=False)
+    db.add(source)
+    db.flush()
+    db.add(AuditEvent(actor_id=str(user.id), action="source.created_disabled", object_type="source", object_id=str(source.id)))
+    db.commit()
+    db.refresh(source)
+    return source
+
+
+@router.post("/sources/{source_id}/enable", response_model=SourceOut)
+def enable_source(source_id: int, user: User = Depends(require_admin), db: Session = Depends(get_db)):
+    source = db.get(Source, source_id)
+    if not source:
+        raise HTTPException(status_code=404, detail="Source not found")
+    if len(source.permission_notes.strip()) < 10:
+        raise HTTPException(status_code=400, detail="Document source permission basis before enabling")
+    if source.source_type != "rss":
+        raise HTTPException(status_code=400, detail="This connector is registered but not implemented yet. Only RSS/Atom sources can be enabled in this release.")
+    source.enabled = True
+    db.add(AuditEvent(actor_id=str(user.id), action="source.enabled", object_type="source", object_id=str(source.id)))
+    db.commit()
+    db.refresh(source)
+    return source
+
+
+@router.get("/jobs")
+def review_queue(_: User = Depends(require_reviewer), db: Session = Depends(get_db)):
+    jobs = db.scalars(select(Job).where(Job.publication_status == "needs_review").order_by(Job.first_seen_at.desc()).limit(100)).all()
+    return [{
+        "id": j.id,
+        "title": j.title,
+        "description": j.description,
+        "category": j.category,
+        "location": j.location,
+        "employment_type": j.employment_type,
+        "application_url": j.application_url,
+        "deadline_at": j.deadline_at,
+        "risk_level": j.risk_level,
+        "extraction_confidence": j.extraction_confidence,
+        "first_seen_at": j.first_seen_at,
+    } for j in jobs]
+
+
+@router.post("/jobs/{job_id}/decision")
+def decide_job(job_id: int, decision: str, reason: str = "", user: User = Depends(require_reviewer), db: Session = Depends(get_db)):
+    if decision not in {"approved", "rejected"}:
+        raise HTTPException(status_code=400, detail="Decision must be approved or rejected")
+    job = db.get(Job, job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job not found")
+    job.publication_status = "published" if decision == "approved" else "rejected"
+    from app.models import Review
+    db.add(Review(job_id=job.id, reviewer_id=str(user.id), decision=decision, reason=reason))
+    db.add(AuditEvent(actor_id=str(user.id), action=f"job.{decision}", object_type="job", object_id=str(job.id)))
+    db.commit()
+    return {"id": job.id, "publication_status": job.publication_status}
