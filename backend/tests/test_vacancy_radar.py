@@ -70,3 +70,14 @@ def test_brave_search_connector_has_tiktok_and_general_vacancy_queries():
     queries = connector._queries()
     assert any("site:tiktok.com" in query for query in queries)
     assert any("graduate trainee" in query for query in queries)
+
+
+def test_search_query_context_is_not_shown_as_vacancy_description():
+    result = extract_job(
+        "Graduate Trainee Programme",
+        "Applications are open in Harare. Search query: site:tiktok.com graduate trainee Zimbabwe",
+        "https://www.tiktok.com/@employer/video/123456789",
+        market="Zimbabwe",
+    )
+    assert result is not None
+    assert "Search query:" not in result["description"]
