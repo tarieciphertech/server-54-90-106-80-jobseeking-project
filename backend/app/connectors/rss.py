@@ -58,6 +58,6 @@ class RSSConnector(SourceConnector):
                         published = published.replace(tzinfo=timezone.utc)
                 except (TypeError, ValueError, OverflowError):
                     published = None
-            if url and title:
+            if url and title and urlsplit(url).scheme in {"https", "http"} and urlsplit(url).hostname:
                 items.append(DiscoveredItem(external_id=external_id, url=url, title=title, text=summary, published_at=published))
         return items
