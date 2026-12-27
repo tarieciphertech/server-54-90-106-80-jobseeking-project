@@ -15,3 +15,8 @@ def test_ignores_non_botswana_vacancy():
 def test_flags_upfront_application_fee():
     result = extract_job("Office Assistant Botswana", "Pay an application fee to apply in Gaborone.", "https://example.com/jobs/3")
     assert result["risk_level"] == "elevated"
+
+
+def test_recognises_tlokweng_and_orapa():
+    assert extract_job("Accounts Clerk", "Position based in Tlokweng, Botswana.", "https://example.com/1")["location"] == "Tlokweng"
+    assert extract_job("Operator", "Mining role in Orapa, Botswana.", "https://example.com/2")["location"] == "Orapa"
